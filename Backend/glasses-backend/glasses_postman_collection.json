@@ -1,10 +1,97 @@
 {
   "info": {
     "name": "Glasses Enterprise REST API",
-    "description": "NestJS REST API Collection for Glasses System A & System B",
+    "description": "NestJS REST API Collection for Glasses System A & System B (Postman & Bruno Compatible)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login Super Admin (superadmin@gmail.com)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@gmail.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Store Admin (admin@gmail.com)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Register New Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"optometrist@gmail.com\",\n  \"name\": \"Dr. Sarah Lin\",\n  \"password\": \"password123\",\n  \"role\": \"admin\",\n  \"store\": \"B\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Get All Admin Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/auth/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "auth", "users"]
+            }
+          }
+        }
+      ]
+    },
     {
       "name": "Stores",
       "item": [
@@ -40,7 +127,7 @@
           }
         },
         {
-          "name": "Get Frames System A",
+          "name": "Get Frames by Store (System A)",
           "request": {
             "method": "GET",
             "url": {
@@ -50,13 +137,16 @@
               "port": "3000",
               "path": ["api", "frames"],
               "query": [
-                { "key": "store", "value": "A" }
+                {
+                  "key": "store",
+                  "value": "A"
+                }
               ]
             }
           }
         },
         {
-          "name": "Get Frame by ID",
+          "name": "Get Frame Details by ID",
           "request": {
             "method": "GET",
             "url": {
@@ -69,15 +159,18 @@
           }
         },
         {
-          "name": "Create New Frame",
+          "name": "Create New Frame Model",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Aura Titan Minimalist\",\n  \"code\": \"VC-A101-TIT\",\n  \"store\": \"A\",\n  \"price\": 349,\n  \"cost\": 110,\n  \"stock\": 24,\n  \"minStockAlert\": 5,\n  \"material\": \"Titanium\",\n  \"rim\": \"Rimless\",\n  \"style\": \"Executive Rectangle\",\n  \"weightGrams\": 14,\n  \"colors\": [\"#38bdf8\", \"#e2e8f0\"],\n  \"imageUrl\": \"https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80\",\n  \"smartTechEnabled\": false,\n  \"blueLightFilterDefault\": true\n}"
+              "raw": "{\n  \"name\": \"Aura Apex Titanium\",\n  \"code\": \"VC-A950-TIT\",\n  \"store\": \"A\",\n  \"price\": 399,\n  \"cost\": 120,\n  \"stock\": 30,\n  \"minStockAlert\": 6,\n  \"material\": \"Titanium\",\n  \"rim\": \"Rimless\",\n  \"style\": \"Executive Rectangle\",\n  \"weightGrams\": 15,\n  \"colors\": [\"#0f172a\", \"#06b6d4\"],\n  \"imageUrl\": \"https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80\",\n  \"smartTechEnabled\": false,\n  \"blueLightFilterDefault\": true\n}"
             },
             "url": {
               "raw": "http://localhost:3000/api/frames",
@@ -93,11 +186,14 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"stock\": 30\n}"
+              "raw": "{\n  \"stock\": 25\n}"
             },
             "url": {
               "raw": "http://localhost:3000/api/frames/frame-a1/stock",
@@ -114,7 +210,7 @@
       "name": "Orders",
       "item": [
         {
-          "name": "Get All Orders",
+          "name": "Get All Prescription Orders",
           "request": {
             "method": "GET",
             "url": {
@@ -127,31 +223,18 @@
           }
         },
         {
-          "name": "Get Orders System B",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "http://localhost:3000/api/orders?store=B",
-              "protocol": "http",
-              "host": ["localhost"],
-              "port": "3000",
-              "path": ["api", "orders"],
-              "query": [
-                { "key": "store", "value": "B" }
-              ]
-            }
-          }
-        },
-        {
           "name": "Create Prescription Order",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customerName\": \"Eleanor Vance\",\n  \"customerPhone\": \"+1 (555) 234-5678\",\n  \"customerEmail\": \"eleanor.v@example.com\",\n  \"store\": \"A\",\n  \"frameId\": \"frame-a1\",\n  \"frameName\": \"Aura Titan Minimalist\",\n  \"prescription\": {\n    \"sphOD\": -2.25,\n    \"cylOD\": -0.75,\n    \"axisOD\": 90,\n    \"sphOS\": -2.50,\n    \"cylOS\": -0.50,\n    \"axisOS\": 105,\n    \"pd\": 63,\n    \"addNear\": 1.50\n  },\n  \"lensType\": \"Progressive HD\",\n  \"coating\": \"Diamond AR Coating\",\n  \"totalPrice\": 589,\n  \"estimatedDelivery\": \"2026-08-08\",\n  \"optometristName\": \"Dr. Marcus Vance, OD\"\n}"
+              "raw": "{\n  \"customerName\": \"Sophia Vance\",\n  \"customerPhone\": \"+1 (555) 987-6543\",\n  \"customerEmail\": \"sophia.vance@example.com\",\n  \"store\": \"A\",\n  \"frameId\": \"frame-a1\",\n  \"frameName\": \"Aura Titan Minimalist\",\n  \"prescription\": {\n    \"sphOD\": -2.5,\n    \"cylOD\": -0.75,\n    \"axisOD\": 90,\n    \"sphOS\": -2.75,\n    \"cylOS\": -0.5,\n    \"axisOS\": 105,\n    \"pd\": 63,\n    \"addNear\": 1.5\n  },\n  \"lensType\": \"Progressive HD\",\n  \"coating\": \"Diamond AR Coating\",\n  \"totalPrice\": 589,\n  \"estimatedDelivery\": \"2026-08-10\",\n  \"optometristName\": \"Dr. Marcus Vance, OD\"\n}"
             },
             "url": {
               "raw": "http://localhost:3000/api/orders",
@@ -167,11 +250,14 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"stage\": \"Lens Edging\"\n}"
+              "raw": "{\n  \"stage\": \"Quality Control Check\"\n}"
             },
             "url": {
               "raw": "http://localhost:3000/api/orders/ord-101/stage",
@@ -188,7 +274,7 @@
       "name": "Transfers",
       "item": [
         {
-          "name": "Get Transfer Logs",
+          "name": "Get All Cross-Store Transfers",
           "request": {
             "method": "GET",
             "url": {
@@ -201,11 +287,14 @@
           }
         },
         {
-          "name": "Initiate Stock Transfer",
+          "name": "Create Cross-Store Transfer",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -226,7 +315,7 @@
       "name": "Analytics",
       "item": [
         {
-          "name": "Get Revenue Velocity",
+          "name": "Get Revenue Velocity Analytics",
           "request": {
             "method": "GET",
             "url": {
@@ -235,32 +324,6 @@
               "host": ["localhost"],
               "port": "3000",
               "path": ["api", "analytics", "revenue-velocity"]
-            }
-          }
-        },
-        {
-          "name": "Get Frame Shapes Popularity",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "http://localhost:3000/api/analytics/shapes-popularity",
-              "protocol": "http",
-              "host": ["localhost"],
-              "port": "3000",
-              "path": ["api", "analytics", "shapes-popularity"]
-            }
-          }
-        },
-        {
-          "name": "Get Lens Demand",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "http://localhost:3000/api/analytics/lens-demand",
-              "protocol": "http",
-              "host": ["localhost"],
-              "port": "3000",
-              "path": ["api", "analytics", "lens-demand"]
             }
           }
         }

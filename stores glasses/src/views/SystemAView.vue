@@ -157,6 +157,16 @@
         <Icon name="trending-up" size="18" />
         <span>System Analytics</span>
       </button>
+
+      <button 
+        v-if="userRole === 'super-admin'"
+        class="tab-btn" 
+        :class="{ active: activeTab === 'users' }" 
+        @click="activeTab = 'users'"
+      >
+        <Icon name="user" size="18" />
+        <span>Admin Profiles</span>
+      </button>
     </div>
 
     <!-- Main View Section based on Active Tab -->
@@ -200,6 +210,10 @@
     <div v-else-if="activeTab === 'analytics'" class="tab-content">
       <AnalyticsCharts />
     </div>
+
+    <div v-else-if="activeTab === 'users'" class="tab-content">
+      <AdminProfiles />
+    </div>
   </div>
 </template>
 
@@ -212,10 +226,11 @@ import AnalyticsCharts from '../components/AnalyticsCharts.vue';
 import InventoryManager from '../components/InventoryManager.vue';
 import PrescriptionOrders from '../components/PrescriptionOrders.vue';
 import FrameConfigurator from '../components/FrameConfigurator.vue';
+import AdminProfiles from '../components/AdminProfiles.vue';
 
 defineEmits(['quick-transfer', 'open-order-modal', 'open-frame-modal']);
 
-const { systemAMetrics, activeStore, activeTab } = useGlassesSystem();
+const { systemAMetrics, activeStore, activeTab, userRole } = useGlassesSystem();
 
 onMounted(() => {
   activeStore.value = 'A';

@@ -1,0 +1,18 @@
+meta {
+  name: Login Store Admin
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:3000/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@gmail.com",
+    "password": "password123"
+  }
+}

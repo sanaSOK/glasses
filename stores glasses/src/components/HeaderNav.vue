@@ -23,6 +23,7 @@
       <div class="switcher-bar">
         <!-- Portal 1: Super Admin Portal (System A) -->
         <button 
+          v-if="userRole === 'super-admin'"
           class="switch-btn btn-a" 
           :class="{ active: isSuperAdmin || activeStore === 'A' }"
           @click="selectSystem('A', '/super-admin')"
@@ -37,6 +38,7 @@
 
         <!-- Portal 2: Store Admin Portal (System B) -->
         <button 
+          v-if="userRole === 'admin'"
           class="switch-btn btn-b" 
           :class="{ active: isStoreAdmin || activeStore === 'B' }"
           @click="selectSystem('B', '/admin')"
@@ -49,8 +51,9 @@
           <span class="store-badge badge-b">${{ (systemBMetrics.revenue / 1000).toFixed(1) }}k</span>
         </button>
 
-        <!-- Portal 3: Combined Master Overview -->
+        <!-- Portal 3: Combined Master Overview (Super Admin) -->
         <button 
+          v-if="userRole === 'super-admin'"
           class="switch-btn btn-master" 
           :class="{ active: isMaster && activeStore === 'ALL' }"
           @click="selectSystem('ALL', '/')"
@@ -92,6 +95,23 @@
         <span class="btn-label">New Order</span>
       </button>
 
+      <!-- User Profile & Auth Badge -->
+      <div v-if="currentUser" class="user-profile-badge" :title="`Signed in as ${currentUser.email}`">
+        <span class="user-avatar">{{ currentUser.email.charAt(0).toUpperCase() }}</span>
+        <div class="user-info">
+          <span class="user-email">{{ currentUser.email }}</span>
+          <span class="user-role-tag">{{ currentUser.role === 'super-admin' ? 'Super Admin' : 'Store Admin' }}</span>
+        </div>
+        <button class="btn-logout-icon" @click="logoutUser" title="Sign out">
+          <Icon name="x" size="14" />
+        </button>
+      </div>
+
+      <button v-else class="btn-secondary" @click="$emit('open-login-modal')">
+        <Icon name="user" size="16" />
+        <span>Sign In</span>
+      </button>
+
       <!-- Theme Switcher -->
       <button class="theme-toggle-btn" @click="toggleTheme" :title="`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`">
         <Icon :name="theme === 'dark' ? 'sun' : 'moon'" size="20" />
@@ -106,13 +126,15 @@ import { useGlassesSystem } from '../composables/useGlassesSystem';
 import { useRouter } from '../router';
 import Icon from './Icon.vue';
 
-defineEmits(['open-order-modal', 'open-transfer-modal']);
+defineEmits(['open-order-modal', 'open-transfer-modal', 'open-login-modal']);
 
 const { 
   activeStore, 
   systemAMetrics, 
   systemBMetrics, 
   userRole, 
+  currentUser,
+  logoutUser,
   theme, 
   toggleTheme, 
   toggleMobileSidebar,
@@ -440,6 +462,63 @@ const navThemeClass = computed(() => {
 
   .btn-label {
     display: none;
+  }
+}
+
+.user-profile-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: 99px;
+}
+
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--system-a-color);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-email {
+  font-size: 0.75rem;
+  font-weight: 700;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-role-tag {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+.btn-logout-icon {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: var(--danger);
   }
 }
 </style>

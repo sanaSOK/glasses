@@ -55,6 +55,10 @@
     <div v-else-if="activeTab === 'analytics'" class="master-section animate-fade-in">
       <AnalyticsCharts />
     </div>
+
+    <div v-else-if="activeTab === 'users'" class="master-section animate-fade-in">
+      <AdminProfiles />
+    </div>
   </div>
 </template>
 
@@ -67,6 +71,7 @@ import AnalyticsCharts from '../components/AnalyticsCharts.vue';
 import InventoryManager from '../components/InventoryManager.vue';
 import PrescriptionOrders from '../components/PrescriptionOrders.vue';
 import FrameConfigurator from '../components/FrameConfigurator.vue';
+import AdminProfiles from '../components/AdminProfiles.vue';
 
 defineEmits(['open-transfer-modal', 'open-order-modal', 'open-frame-modal']);
 

@@ -4,6 +4,7 @@
     <HeaderNav 
       @open-order-modal="isOrderModalOpen = true"
       @open-transfer-modal="openTransferModal(null)"
+      @open-login-modal="isLoginModalOpen = true"
     />
 
     <!-- App Body Layout (Sidebar + Main Content Area) -->
@@ -40,6 +41,11 @@
     </div>
 
     <!-- Modals -->
+    <LoginModal
+      :isOpen="isLoginModalOpen"
+      @close="isLoginModalOpen = false"
+    />
+
     <NewOrderModal 
       :isOpen="isOrderModalOpen" 
       @close="isOrderModalOpen = false" 
@@ -88,12 +94,14 @@ import SystemBView from './views/SystemBView.vue';
 import MasterView from './views/MasterView.vue';
 import NewOrderModal from './components/NewOrderModal.vue';
 import NewFrameModal from './components/NewFrameModal.vue';
+import LoginModal from './components/LoginModal.vue';
 import CrossStoreTransferModal from './components/CrossStoreTransferModal.vue';
 import Icon from './components/Icon.vue';
 
 const { toasts, removeToast } = useGlassesSystem();
 const { isSuperAdmin, isStoreAdmin } = useRouter();
 
+const isLoginModalOpen = ref(false);
 const isOrderModalOpen = ref(false);
 const isFrameModalOpen = ref(false);
 const isTransferModalOpen = ref(false);

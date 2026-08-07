@@ -40,6 +40,20 @@
       </nav>
     </div>
 
+    <!-- Sign Out Action Box -->
+    <div class="sidebar-action-box">
+      <button class="btn-signout" @click="logoutUser" title="Sign out of current Gmail session">
+        <span class="signout-outer-ring">
+          <span class="signout-inner-red-circle">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 4L19 12L6 20V4Z" fill="#ffffff" />
+            </svg>
+          </span>
+        </span>
+        <span class="signout-text">SIGN OUT</span>
+      </button>
+    </div>
+
     <!-- Active Store Status Banner -->
     <div class="active-store-card" :class="storeCardClass">
       <div class="card-header">
@@ -59,19 +73,27 @@ import { computed } from 'vue';
 import { useGlassesSystem } from '../composables/useGlassesSystem';
 import Icon from './Icon.vue';
 
-const { activeTab, activeStore, filteredFrames, filteredOrders, isMobileSidebarOpen } = useGlassesSystem();
+const { activeTab, activeStore, filteredFrames, filteredOrders, isMobileSidebarOpen, logoutUser, userRole } = useGlassesSystem();
 
 const lowStockCount = computed(() => filteredFrames.value.filter(f => f.stock <= f.minStockAlert).length);
 const pendingOrdersCount = computed(() => filteredOrders.value.filter(o => o.stage !== 'Delivered' && o.stage !== 'Ready for Pickup').length);
 
-const navItems = computed(() => [
-  { id: 'dashboard', title: 'Dashboard Overview', icon: 'layers' },
-  { id: 'inventory', title: 'Frame Catalog', icon: 'shopping-bag', badge: lowStockCount.value > 0 ? lowStockCount.value : null, badgeClass: 'badge-danger' },
-  { id: 'orders', title: 'Prescription Orders', icon: 'eye', badge: pendingOrdersCount.value > 0 ? pendingOrdersCount.value : null, badgeClass: 'badge-info' },
-  { id: 'transfers', title: 'Cross-Store Transfers', icon: 'arrow-left-right' },
-  { id: 'configurator', title: 'Frame Configurator', icon: 'sliders' },
-  { id: 'analytics', title: 'System Analytics', icon: 'trending-up' }
-]);
+const navItems = computed(() => {
+  const items = [
+    { id: 'dashboard', title: 'Dashboard Overview', icon: 'layers' },
+    { id: 'inventory', title: 'Frame Catalog', icon: 'shopping-bag', badge: lowStockCount.value > 0 ? lowStockCount.value : null, badgeClass: 'badge-danger' },
+    { id: 'orders', title: 'Prescription Orders', icon: 'eye', badge: pendingOrdersCount.value > 0 ? pendingOrdersCount.value : null, badgeClass: 'badge-info' },
+    { id: 'transfers', title: 'Cross-Store Transfers', icon: 'arrow-left-right' },
+    { id: 'configurator', title: 'Frame Configurator', icon: 'sliders' },
+    { id: 'analytics', title: 'System Analytics', icon: 'trending-up' }
+  ];
+
+  if (userRole.value === 'super-admin') {
+    items.push({ id: 'users', title: 'Admin Profiles', icon: 'user' });
+  }
+
+  return items;
+});
 
 const selectTab = (id: any) => {
   activeTab.value = id;
@@ -279,5 +301,69 @@ const storeCardClass = computed(() => {
   .sidebar-header-mobile {
     display: flex;
   }
+}
+
+.sidebar-action-box {
+  margin-top: 14px;
+  margin-bottom: 14px;
+}
+
+.btn-signout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border: 1px solid #f87171;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+  transition: all 0.25s ease;
+
+  &:hover {
+    background: linear-gradient(135deg, #f87171, #ef4444);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+.signout-outer-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.signout-inner-red-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 2px;
+}
+
+.signout-text {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
 }
 </style>

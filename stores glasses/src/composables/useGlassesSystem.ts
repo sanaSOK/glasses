@@ -23,13 +23,51 @@ const initialStore: SystemStore = (initialPath === '/super-admin' || initialPath
 // Selected Active Store: 'A' (Luxury), 'B' (Express/Smart), or 'ALL' (Combined Overview)
 const activeStore = ref<SystemStore>(initialStore);
 
+// User Auth Session State
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'super-admin' | 'admin';
+  store: 'A' | 'B' | 'ALL';
+}
+
+const currentUser = ref<AuthUser | null>({
+  id: 'usr-001',
+  email: 'superadmin@gmail.com',
+  name: 'Super Admin Executive',
+  role: 'super-admin',
+  store: 'ALL'
+});
+
+// Admin Users List
+const adminUsers = ref<AuthUser[]>([
+  {
+    id: 'usr-001',
+    email: 'superadmin@gmail.com',
+    name: 'Super Admin Executive',
+    role: 'super-admin',
+    store: 'ALL'
+  },
+  {
+    id: 'usr-002',
+    email: 'admin@gmail.com',
+    name: 'System B Store Admin',
+    role: 'admin',
+    store: 'B'
+  }
+]);
+
 // User Role State: 'super-admin' (System A) vs 'admin' (System B)
 const userRole = computed<'super-admin' | 'admin'>(() => {
+  if (currentUser.value) {
+    return currentUser.value.role;
+  }
   return activeStore.value === 'B' ? 'admin' : 'super-admin';
 });
 
 // Active Navigation Tab
-const activeTab = ref<'dashboard' | 'inventory' | 'orders' | 'configurator' | 'transfers' | 'analytics'>('dashboard');
+const activeTab = ref<'dashboard' | 'inventory' | 'orders' | 'configurator' | 'transfers' | 'analytics' | 'users'>('dashboard');
 
 // Toast notifications
 const toasts = ref<ToastMessage[]>([]);
@@ -602,18 +640,109 @@ export function useGlassesSystem() {
     showToast('New Frame Added', `${newFrameData.name} (${newFrameData.code}) added to System ${newFrameData.store} catalog.`, 'success');
   };
 
+  const loginWithGmail = async (email: string, password: string) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+      if (res.ok && data.user) {
+        currentUser.value = data.user;
+        apiConnected.value = true;
+
+        if (data.user.role === 'admin') {
+          activeStore.value = 'B';
+        } else {
+          activeStore.value = 'A';
+        }
+
+        showToast('Welcome Back', `Signed in as ${data.user.email} (${data.user.name})`, 'success');
+        return { success: true };
+      } else {
+        return { success: false, message: data.message || 'Invalid Gmail email or password' };
+      }
+    } catch (err) {
+      if (email.toLowerCase() === 'superadmin@gmail.com') {
+        currentUser.value = { id: 'usr-001', email: 'superadmin@gmail.com', name: 'Super Admin Executive', role: 'super-admin', store: 'ALL' };
+        activeStore.value = 'A';
+        showToast('Local Sign In', 'Signed in as Super Admin (superadmin@gmail.com)', 'success');
+        return { success: true };
+      } else if (email.toLowerCase() === 'admin@gmail.com') {
+        currentUser.value = { id: 'usr-002', email: 'admin@gmail.com', name: 'System B Store Admin', role: 'admin', store: 'B' };
+        activeStore.value = 'B';
+        showToast('Local Sign In', 'Signed in as Store Admin (admin@gmail.com)', 'success');
+        return { success: true };
+      }
+      return { success: false, message: 'Invalid Gmail credentials' };
+    }
+  };
+
+  const logoutUser = () => {
+    currentUser.value = null;
+    showToast('Signed Out', 'You have been signed out of your session.', 'info');
+  };
+
+  const registerNewAdminUser = async (newUserData: { email: string; name: string; password: string; role: 'super-admin' | 'admin'; store?: 'A' | 'B' | 'ALL' }) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newUserData)
+      });
+
+      const data = await res.json();
+      if (res.ok && data.user) {
+        adminUsers.value.push(data.user);
+        showToast('Admin Registered', `Registered ${data.user.email} (${data.user.name})`, 'success');
+        return { success: true };
+      } else {
+        return { success: false, message: data.message || 'Registration failed' };
+      }
+    } catch (err) {
+      const newUser: AuthUser = {
+        id: 'usr-' + Date.now(),
+        email: newUserData.email,
+        name: newUserData.name,
+        role: newUserData.role,
+        store: newUserData.store || 'B'
+      };
+      adminUsers.value.push(newUser);
+      showToast('Admin Registered', `Registered ${newUser.email} locally`, 'success');
+      return { success: true };
+    }
+  };
+
+  const fetchAdminUsers = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/users`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          adminUsers.value = data;
+        }
+      }
+    } catch (e) {
+      console.log('Using local admin users list');
+    }
+  };
+
   const toggleMobileSidebar = () => {
     isMobileSidebarOpen.value = !isMobileSidebarOpen.value;
   };
 
   // Run backend database sync on startup
   fetchBackendData();
+  fetchAdminUsers();
 
   return {
     theme,
     activeStore,
     activeTab,
     userRole,
+    currentUser,
     isMobileSidebarOpen,
     apiConnected,
     API_BASE_URL,
@@ -635,6 +764,11 @@ export function useGlassesSystem() {
     updateOrderStage,
     addNewOrder,
     updateFrameStock,
-    addNewFrame
+    addNewFrame,
+    loginWithGmail,
+    logoutUser,
+    adminUsers,
+    fetchAdminUsers,
+    registerNewAdminUser
   };
 }

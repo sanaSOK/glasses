@@ -93,7 +93,7 @@
 
         <!-- Frame Image Preview -->
         <div class="frame-image-wrapper">
-          <img :src="frame.imageUrl" :alt="frame.name" class="frame-image" />
+          <img :src="frame.imageUrl || fallbackFrameImg" :alt="frame.name" class="frame-image" @error="onImageError" />
           <div v-if="frame.smartTechEnabled" class="smart-tech-badge">
             <Icon name="cpu" size="14" color="#8b5cf6" />
             <span>Smart AR</span>
@@ -216,6 +216,13 @@ defineEmits<{
 }>();
 
 const { filteredFrames, updateFrameStock } = useGlassesSystem();
+
+const fallbackFrameImg = 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80';
+
+const onImageError = (e: Event) => {
+  const target = e.target as HTMLImageElement;
+  target.src = fallbackFrameImg;
+};
 
 const searchQuery = ref('');
 const selectedStoreFilter = ref<'ALL' | 'A' | 'B'>('ALL');
