@@ -43,7 +43,6 @@ const API_BASE_URL = 'http://localhost:3000/api';
 
 // Pre-seeded Frames Catalog (System A & System B)
 const frames = ref<FrameItem[]>([
-  // SYSTEM A (Luxury & Flagship Eyewear)
   {
     id: 'frame-a1',
     name: 'Aura Titan Minimalist',
@@ -124,8 +123,6 @@ const frames = ref<FrameItem[]>([
     smartTechEnabled: false,
     blueLightFilterDefault: true
   },
-
-  // SYSTEM B (Express & Smart Eyewear)
   {
     id: 'frame-b1',
     name: 'CyberPulse AR Smart Frame',
@@ -208,7 +205,7 @@ const frames = ref<FrameItem[]>([
   }
 ]);
 
-// Pre-seeded Prescription Orders
+// Prescription Orders
 const orders = ref<PrescriptionOrder[]>([
   {
     id: 'ord-101',
@@ -275,10 +272,10 @@ const orders = ref<PrescriptionOrder[]>([
     frameId: 'frame-a3',
     frameName: 'Bespoke Walnut Optics',
     prescription: {
-      sphOD: +1.25,
+      sphOD: 1.25,
       cylOD: -1.00,
       axisOD: 45,
-      sphOS: +1.50,
+      sphOS: 1.50,
       cylOS: -1.25,
       axisOS: 135,
       pd: 61,
@@ -290,8 +287,7 @@ const orders = ref<PrescriptionOrder[]>([
     totalPrice: 695,
     createdAt: '2026-08-04 11:20',
     estimatedDelivery: '2026-08-06',
-    optometristName: 'Dr. Marcus Vance, OD',
-    notes: 'Transitions Gen 8 Amber Tint requested.'
+    optometristName: 'Dr. Marcus Vance, OD'
   },
   {
     id: 'ord-104',
@@ -321,7 +317,7 @@ const orders = ref<PrescriptionOrder[]>([
   }
 ]);
 
-// Pre-seeded Cross Store Stock Transfers
+// Cross Store Stock Transfers
 const transfers = ref<CrossStoreTransfer[]>([
   {
     id: 'tr-01',
@@ -348,25 +344,20 @@ const transfers = ref<CrossStoreTransfer[]>([
 ]);
 
 export function useGlassesSystem() {
-  // Fetch initial data from NestJS API
+  // Fetch data directly from NestJS REST API connected to database
   const fetchBackendData = async () => {
     try {
-      // 1. Test Stores Metrics endpoint
-      const metricsRes = await fetch(`${API_BASE_URL}/stores/metrics`);
-      if (metricsRes.ok) {
-        apiConnected.value = true;
-      }
-
-      // 2. Fetch Frames
+      // 1. Fetch Frames from DB
       const framesRes = await fetch(`${API_BASE_URL}/frames`);
       if (framesRes.ok) {
         const data = await framesRes.json();
         if (Array.isArray(data) && data.length > 0) {
           frames.value = data;
+          apiConnected.value = true;
         }
       }
 
-      // 3. Fetch Orders
+      // 2. Fetch Orders from DB
       const ordersRes = await fetch(`${API_BASE_URL}/orders`);
       if (ordersRes.ok) {
         const data = await ordersRes.json();
@@ -375,7 +366,7 @@ export function useGlassesSystem() {
         }
       }
 
-      // 4. Fetch Transfers
+      // 3. Fetch Transfers from DB
       const transfersRes = await fetch(`${API_BASE_URL}/transfers`);
       if (transfersRes.ok) {
         const data = await transfersRes.json();
@@ -384,7 +375,7 @@ export function useGlassesSystem() {
         }
       }
     } catch (err) {
-      console.log('NestJS REST API offline. Using reactive local state store.');
+      console.log('NestJS Database REST API offline fallback');
       apiConnected.value = false;
     }
   };
@@ -421,7 +412,7 @@ export function useGlassesSystem() {
     return orders.value.filter(o => o.store === activeStore.value);
   });
 
-  // Store Metrics Computations (System A vs System B vs Combined)
+  // Store Metrics Computations dynamically calculated from DB records
   const storeMetrics = computed<StoreMetrics>(() => {
     const targetFrames = filteredFrames.value;
     const targetOrders = filteredOrders.value;
@@ -473,7 +464,7 @@ export function useGlassesSystem() {
     };
   });
 
-  // Transfer Stock between System A & System B
+  // Transfer Stock between System A & System B (Persisted to Database)
   const performStockTransfer = async (frameId: string, fromStore: 'A' | 'B', toStore: 'A' | 'B', qty: number) => {
     const frame = frames.value.find(f => f.id === frameId);
     if (!frame) return;
@@ -484,22 +475,8 @@ export function useGlassesSystem() {
     }
 
     frame.stock -= qty;
-    
-    // Add transfer record locally
-    const newRecord: CrossStoreTransfer = {
-      id: 'tr-' + Date.now(),
-      frameId: frame.id,
-      frameName: frame.name,
-      fromStore,
-      toStore,
-      quantity: qty,
-      requestedBy: `Manager System ${toStore}`,
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      status: 'Completed'
-    };
-    transfers.value.unshift(newRecord);
 
-    // Call NestJS Backend API
+    // Call NestJS Backend API (MySQL/PostgreSQL DB)
     try {
       await fetch(`${API_BASE_URL}/transfers`, {
         method: 'POST',
@@ -513,20 +490,21 @@ export function useGlassesSystem() {
         })
       });
       apiConnected.value = true;
+      await fetchBackendData();
     } catch (e) {
-      console.log('Transfers synced locally');
+      console.log('Transfers saved locally');
     }
 
     showToast('Transfer Complete', `Successfully moved ${qty}x ${frame.name} from System ${fromStore} to System ${toStore}.`, 'success');
   };
 
-  // Advance Order Stage
+  // Advance Order Stage (Persisted to Database)
   const updateOrderStage = async (orderId: string, newStage: OrderStage) => {
     const order = orders.value.find(o => o.id === orderId);
     if (!order) return;
     order.stage = newStage;
 
-    // Call NestJS Backend API
+    // Call NestJS Backend API (MySQL/PostgreSQL DB)
     try {
       await fetch(`${API_BASE_URL}/orders/${orderId}/stage`, {
         method: 'PATCH',
@@ -534,6 +512,7 @@ export function useGlassesSystem() {
         body: JSON.stringify({ stage: newStage })
       });
       apiConnected.value = true;
+      await fetchBackendData();
     } catch (e) {
       console.log('Order stage updated locally');
     }
@@ -541,7 +520,7 @@ export function useGlassesSystem() {
     showToast('Order Stage Updated', `${order.orderNumber} is now marked as "${newStage}".`, 'success');
   };
 
-  // Log New Prescription Order
+  // Log New Prescription Order (Persisted to Database)
   const addNewOrder = async (newOrderData: Omit<PrescriptionOrder, 'id' | 'orderNumber' | 'createdAt'>) => {
     const id = 'ord-' + (orders.value.length + 105);
     const orderNumber = `ORD-2026-0${orders.value.length + 885}`;
@@ -555,15 +534,8 @@ export function useGlassesSystem() {
     };
 
     orders.value.unshift(completeOrder);
-    
-    // Reduce frame stock by 1
-    const targetFrame = frames.value.find(f => f.id === newOrderData.frameId);
-    if (targetFrame && targetFrame.stock > 0) {
-      targetFrame.stock -= 1;
-      targetFrame.salesCount += 1;
-    }
 
-    // Call NestJS Backend API
+    // Call NestJS Backend API (MySQL/PostgreSQL DB)
     try {
       await fetch(`${API_BASE_URL}/orders`, {
         method: 'POST',
@@ -571,6 +543,7 @@ export function useGlassesSystem() {
         body: JSON.stringify(newOrderData)
       });
       apiConnected.value = true;
+      await fetchBackendData();
     } catch (e) {
       console.log('Order logged locally');
     }
@@ -578,13 +551,13 @@ export function useGlassesSystem() {
     showToast('New Order Logged', `Order ${orderNumber} created for System ${newOrderData.store}.`, 'success');
   };
 
-  // Update Stock directly
+  // Update Stock directly (Persisted to Database)
   const updateFrameStock = async (frameId: string, newStock: number) => {
     const frame = frames.value.find(f => f.id === frameId);
     if (frame) {
       frame.stock = Math.max(0, newStock);
 
-      // Call NestJS Backend API
+      // Call NestJS Backend API (MySQL/PostgreSQL DB)
       try {
         await fetch(`${API_BASE_URL}/frames/${frameId}/stock`, {
           method: 'PATCH',
@@ -592,6 +565,7 @@ export function useGlassesSystem() {
           body: JSON.stringify({ stock: frame.stock })
         });
         apiConnected.value = true;
+        await fetchBackendData();
       } catch (e) {
         console.log('Stock updated locally');
       }
@@ -600,11 +574,39 @@ export function useGlassesSystem() {
     }
   };
 
+  // Create New Frame Model
+  const addNewFrame = async (newFrameData: Omit<FrameItem, 'id' | 'rating' | 'salesCount'>) => {
+    const id = 'frame-' + Date.now();
+    const completeFrame: FrameItem = {
+      ...newFrameData,
+      id,
+      rating: 5.0,
+      salesCount: 0
+    };
+
+    frames.value.unshift(completeFrame);
+
+    // Call NestJS Backend API (MySQL/PostgreSQL DB)
+    try {
+      await fetch(`${API_BASE_URL}/frames`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newFrameData)
+      });
+      apiConnected.value = true;
+      await fetchBackendData();
+    } catch (e) {
+      console.log('Frame created locally');
+    }
+
+    showToast('New Frame Added', `${newFrameData.name} (${newFrameData.code}) added to System ${newFrameData.store} catalog.`, 'success');
+  };
+
   const toggleMobileSidebar = () => {
     isMobileSidebarOpen.value = !isMobileSidebarOpen.value;
   };
 
-  // Run backend sync on startup
+  // Run backend database sync on startup
   fetchBackendData();
 
   return {
@@ -632,6 +634,7 @@ export function useGlassesSystem() {
     performStockTransfer,
     updateOrderStage,
     addNewOrder,
-    updateFrameStock
+    updateFrameStock,
+    addNewFrame
   };
 }

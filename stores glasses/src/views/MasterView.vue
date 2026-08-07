@@ -21,7 +21,10 @@
     </div>
 
     <div v-else-if="activeTab === 'inventory'" class="master-section animate-fade-in">
-      <InventoryManager @quick-transfer="$emit('open-transfer-modal', $event)" />
+      <InventoryManager 
+        @quick-transfer="$emit('open-transfer-modal', $event)" 
+        @open-frame-modal="$emit('open-frame-modal')"
+      />
     </div>
 
     <div v-else-if="activeTab === 'orders'" class="master-section animate-fade-in">
@@ -39,7 +42,10 @@
           <span>Initiate Transfer</span>
         </button>
       </div>
-      <InventoryManager @quick-transfer="$emit('open-transfer-modal', $event)" />
+      <InventoryManager 
+        @quick-transfer="$emit('open-transfer-modal', $event)" 
+        @open-frame-modal="$emit('open-frame-modal')"
+      />
     </div>
 
     <div v-else-if="activeTab === 'configurator'" class="master-section animate-fade-in">
@@ -62,7 +68,7 @@ import InventoryManager from '../components/InventoryManager.vue';
 import PrescriptionOrders from '../components/PrescriptionOrders.vue';
 import FrameConfigurator from '../components/FrameConfigurator.vue';
 
-defineEmits(['open-transfer-modal', 'open-order-modal']);
+defineEmits(['open-transfer-modal', 'open-order-modal', 'open-frame-modal']);
 
 const { activeStore, activeTab } = useGlassesSystem();
 

@@ -58,6 +58,12 @@
             Table
           </button>
         </div>
+
+        <!-- Add New Frame Item Button -->
+        <button class="btn-primary btn-add-frame" @click="$emit('open-frame-modal')">
+          <Icon name="plus" size="16" />
+          <span>Add New Frame</span>
+        </button>
       </div>
     </div>
 
@@ -206,6 +212,7 @@ import Icon from './Icon.vue';
 
 defineEmits<{
   (e: 'quick-transfer', frame: FrameItem): void;
+  (e: 'open-frame-modal'): void;
 }>();
 
 const { filteredFrames, updateFrameStock } = useGlassesSystem();

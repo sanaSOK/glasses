@@ -66,11 +66,15 @@
 
     <!-- Right Header Controls -->
     <div class="controls-container">
-      <!-- NestJS API Connection Status Badge -->
-      <span class="api-status-badge" title="NestJS REST API running on http://localhost:3000/api">
+      <!-- Sync DB & NestJS API Status Badge -->
+      <button 
+        class="api-status-badge" 
+        @click="handleSyncDatabase" 
+        title="Click to sync live data from MySQL/PostgreSQL Database"
+      >
         <span class="pulse-green"></span>
-        <span class="badge-text">NestJS API</span>
-      </span>
+        <span class="badge-text">Sync DB</span>
+      </button>
 
       <!-- Quick Action Buttons -->
       <button 
@@ -104,8 +108,23 @@ import Icon from './Icon.vue';
 
 defineEmits(['open-order-modal', 'open-transfer-modal']);
 
-const { activeStore, systemAMetrics, systemBMetrics, userRole, theme, toggleTheme, toggleMobileSidebar } = useGlassesSystem();
+const { 
+  activeStore, 
+  systemAMetrics, 
+  systemBMetrics, 
+  userRole, 
+  theme, 
+  toggleTheme, 
+  toggleMobileSidebar,
+  fetchBackendData,
+  showToast 
+} = useGlassesSystem();
 const { navigateTo, isSuperAdmin, isStoreAdmin, isMaster } = useRouter();
+
+const handleSyncDatabase = async () => {
+  await fetchBackendData();
+  showToast('Database Synced', 'Successfully refreshed live records from MySQL/PostgreSQL database.', 'info');
+};
 
 const selectSystem = (store: 'A' | 'B' | 'ALL', path: string) => {
   activeStore.value = store;
@@ -336,6 +355,13 @@ const navThemeClass = computed(() => {
   font-size: 0.72rem;
   font-weight: 700;
   color: #10b981;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(16, 185, 129, 0.25);
+    transform: translateY(-1px);
+  }
 }
 
 .pulse-green {

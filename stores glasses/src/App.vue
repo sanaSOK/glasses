@@ -18,6 +18,7 @@
           v-if="isSuperAdmin" 
           @quick-transfer="openTransferModal"
           @open-order-modal="isOrderModalOpen = true"
+          @open-frame-modal="isFrameModalOpen = true"
         />
 
         <!-- Portal 2: 🛡️ Store Admin Portal (/admin or /systemB) -->
@@ -25,12 +26,15 @@
           v-else-if="isStoreAdmin" 
           @quick-transfer="openTransferModal"
           @open-order-modal="isOrderModalOpen = true"
+          @open-frame-modal="isFrameModalOpen = true"
         />
 
         <!-- Combined Master Executive View (/) -->
         <MasterView 
           v-else 
           @open-transfer-modal="openTransferModal(null)"
+          @open-order-modal="isOrderModalOpen = true"
+          @open-frame-modal="isFrameModalOpen = true"
         />
       </main>
     </div>
@@ -39,6 +43,11 @@
     <NewOrderModal 
       :isOpen="isOrderModalOpen" 
       @close="isOrderModalOpen = false" 
+    />
+
+    <NewFrameModal
+      :isOpen="isFrameModalOpen"
+      @close="isFrameModalOpen = false"
     />
 
     <CrossStoreTransferModal 
@@ -78,6 +87,7 @@ import SystemAView from './views/SystemAView.vue';
 import SystemBView from './views/SystemBView.vue';
 import MasterView from './views/MasterView.vue';
 import NewOrderModal from './components/NewOrderModal.vue';
+import NewFrameModal from './components/NewFrameModal.vue';
 import CrossStoreTransferModal from './components/CrossStoreTransferModal.vue';
 import Icon from './components/Icon.vue';
 
@@ -85,6 +95,7 @@ const { toasts, removeToast } = useGlassesSystem();
 const { isSuperAdmin, isStoreAdmin } = useRouter();
 
 const isOrderModalOpen = ref(false);
+const isFrameModalOpen = ref(false);
 const isTransferModalOpen = ref(false);
 const selectedTransferFrame = ref<FrameItem | null>(null);
 

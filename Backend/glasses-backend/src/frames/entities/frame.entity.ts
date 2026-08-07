@@ -41,7 +41,7 @@ export class FrameEntity {
   @Column({ type: 'simple-array' })
   colors: string[];
 
-  @Column()
+  @Column({ type: 'longtext' })
   imageUrl: string;
 
   @Column({ type: 'float', default: 4.8 })
