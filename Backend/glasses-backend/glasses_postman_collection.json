@@ -1,0 +1,270 @@
+{
+  "info": {
+    "name": "Glasses Enterprise REST API",
+    "description": "NestJS REST API Collection for Glasses System A & System B",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Stores",
+      "item": [
+        {
+          "name": "Get Store Metrics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/stores/metrics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "stores", "metrics"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Frames",
+      "item": [
+        {
+          "name": "Get All Frames",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/frames",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "frames"]
+            }
+          }
+        },
+        {
+          "name": "Get Frames System A",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/frames?store=A",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "frames"],
+              "query": [
+                { "key": "store", "value": "A" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Frame by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/frames/frame-a1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "frames", "frame-a1"]
+            }
+          }
+        },
+        {
+          "name": "Create New Frame",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aura Titan Minimalist\",\n  \"code\": \"VC-A101-TIT\",\n  \"store\": \"A\",\n  \"price\": 349,\n  \"cost\": 110,\n  \"stock\": 24,\n  \"minStockAlert\": 5,\n  \"material\": \"Titanium\",\n  \"rim\": \"Rimless\",\n  \"style\": \"Executive Rectangle\",\n  \"weightGrams\": 14,\n  \"colors\": [\"#38bdf8\", \"#e2e8f0\"],\n  \"imageUrl\": \"https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80\",\n  \"smartTechEnabled\": false,\n  \"blueLightFilterDefault\": true\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/frames",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "frames"]
+            }
+          }
+        },
+        {
+          "name": "Update Frame Stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 30\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/frames/frame-a1/stock",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "frames", "frame-a1", "stock"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/orders",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "orders"]
+            }
+          }
+        },
+        {
+          "name": "Get Orders System B",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/orders?store=B",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "orders"],
+              "query": [
+                { "key": "store", "value": "B" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Prescription Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Eleanor Vance\",\n  \"customerPhone\": \"+1 (555) 234-5678\",\n  \"customerEmail\": \"eleanor.v@example.com\",\n  \"store\": \"A\",\n  \"frameId\": \"frame-a1\",\n  \"frameName\": \"Aura Titan Minimalist\",\n  \"prescription\": {\n    \"sphOD\": -2.25,\n    \"cylOD\": -0.75,\n    \"axisOD\": 90,\n    \"sphOS\": -2.50,\n    \"cylOS\": -0.50,\n    \"axisOS\": 105,\n    \"pd\": 63,\n    \"addNear\": 1.50\n  },\n  \"lensType\": \"Progressive HD\",\n  \"coating\": \"Diamond AR Coating\",\n  \"totalPrice\": 589,\n  \"estimatedDelivery\": \"2026-08-08\",\n  \"optometristName\": \"Dr. Marcus Vance, OD\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/orders",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "orders"]
+            }
+          }
+        },
+        {
+          "name": "Update Order Stage",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stage\": \"Lens Edging\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/orders/ord-101/stage",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "orders", "ord-101", "stage"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Get Transfer Logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/transfers",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "transfers"]
+            }
+          }
+        },
+        {
+          "name": "Initiate Stock Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"frameId\": \"frame-a1\",\n  \"fromStore\": \"A\",\n  \"toStore\": \"B\",\n  \"quantity\": 5,\n  \"requestedBy\": \"Store B Manager\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/transfers",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "transfers"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get Revenue Velocity",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/analytics/revenue-velocity",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "analytics", "revenue-velocity"]
+            }
+          }
+        },
+        {
+          "name": "Get Frame Shapes Popularity",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/analytics/shapes-popularity",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "analytics", "shapes-popularity"]
+            }
+          }
+        },
+        {
+          "name": "Get Lens Demand",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/analytics/lens-demand",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "analytics", "lens-demand"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
