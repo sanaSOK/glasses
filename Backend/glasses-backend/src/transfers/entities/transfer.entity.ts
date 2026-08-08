@@ -29,3 +29,5 @@ export class TransferEntity {
   @Column({ default: 'Completed' })
   status: string;
 }
+
+export { TransferEntity as Transfer };

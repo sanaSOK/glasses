@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { StoresModule } from './stores/stores.module';
-import { FramesModule } from './frames/frames.module';
-import { OrdersModule } from './orders/orders.module';
-import { TransfersModule } from './transfers/transfers.module';
-import { AnalyticsModule } from './analytics/analytics.module';
-import { AuthModule } from './auth/auth.module';
-import { FrameEntity } from './frames/entities/frame.entity';
-import { OrderEntity } from './orders/entities/order.entity';
-import { TransferEntity } from './transfers/entities/transfer.entity';
-import { UserEntity } from './auth/entities/user.entity';
+import { StoresModule } from './modules/stores/stores.module';
+import { FramesModule } from './modules/frames/frames.module';
+import { OrdersModule } from './modules/orders/orders.module';
+import { TransfersModule } from './modules/transfers/transfers.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { FrameEntity } from './modules/frames/entities/frame.entity';
+import { OrderEntity } from './modules/orders/entities/order.entity';
+import { TransferEntity } from './modules/transfers/entities/transfer.entity';
+import { UserEntity } from './modules/auth/entities/user.entity';
 
 @Module({
   imports: [

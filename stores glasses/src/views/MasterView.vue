@@ -65,13 +65,13 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useGlassesSystem } from '../composables/useGlassesSystem';
-import Icon from '../components/Icon.vue';
-import MetricsOverview from '../components/MetricsOverview.vue';
-import AnalyticsCharts from '../components/AnalyticsCharts.vue';
-import InventoryManager from '../components/InventoryManager.vue';
-import PrescriptionOrders from '../components/PrescriptionOrders.vue';
-import FrameConfigurator from '../components/FrameConfigurator.vue';
-import AdminProfiles from '../components/AdminProfiles.vue';
+import Icon from '../components/common/Icon.vue';
+import MetricsOverview from '../components/common/MetricsOverview.vue';
+import AnalyticsCharts from '../components/analytics/AnalyticsCharts.vue';
+import InventoryManager from '../components/frames/InventoryManager.vue';
+import PrescriptionOrders from '../components/orders/PrescriptionOrders.vue';
+import FrameConfigurator from '../components/frames/FrameConfigurator.vue';
+import AdminProfiles from '../components/stores/AdminProfiles.vue';
 
 defineEmits(['open-transfer-modal', 'open-order-modal', 'open-frame-modal']);
 

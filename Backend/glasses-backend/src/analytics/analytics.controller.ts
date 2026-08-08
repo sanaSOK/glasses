@@ -5,6 +5,11 @@ import { AnalyticsService } from './analytics.service';
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
+  @Get('real-metrics')
+  getRealMetrics() {
+    return this.analyticsService.getRealMetrics();
+  }
+
   @Get('revenue-velocity')
   getRevenueVelocity() {
     return this.analyticsService.getRevenueVelocity();

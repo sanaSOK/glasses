@@ -27,13 +27,23 @@ export function useRouter() {
     currentPath.value === '/system-b'
   );
 
-  const isMaster = computed(() => !isSuperAdmin.value && !isStoreAdmin.value);
+  const isMaster = computed(() => 
+    currentPath.value === '/master' || 
+    currentPath.value === '/all'
+  );
+
+  const isPublicWebsite = computed(() => 
+    currentPath.value === '/' || 
+    currentPath.value === '/store' || 
+    currentPath.value === '/public'
+  );
 
   return {
     currentPath,
     navigateTo,
     isSuperAdmin,
     isStoreAdmin,
-    isMaster
+    isMaster,
+    isPublicWebsite
   };
 }

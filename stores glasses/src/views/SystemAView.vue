@@ -102,73 +102,6 @@
       </div>
     </div>
 
-    <!-- Section Navigation Bar -->
-    <div class="system-tabs-nav glass-panel">
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'dashboard' }" 
-        @click="activeTab = 'dashboard'"
-      >
-        <Icon name="layers" size="18" />
-        <span>System A Dashboard</span>
-      </button>
-
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'inventory' }" 
-        @click="activeTab = 'inventory'"
-      >
-        <Icon name="shopping-bag" size="18" />
-        <span>Frame Catalog</span>
-      </button>
-
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'orders' }" 
-        @click="activeTab = 'orders'"
-      >
-        <Icon name="eye" size="18" />
-        <span>Prescription Orders</span>
-      </button>
-
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'transfers' }" 
-        @click="activeTab = 'transfers'"
-      >
-        <Icon name="arrow-left-right" size="18" />
-        <span>Stock Transfers</span>
-      </button>
-
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'configurator' }" 
-        @click="activeTab = 'configurator'"
-      >
-        <Icon name="sliders" size="18" />
-        <span>Frame Customizer</span>
-      </button>
-
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'analytics' }" 
-        @click="activeTab = 'analytics'"
-      >
-        <Icon name="trending-up" size="18" />
-        <span>System Analytics</span>
-      </button>
-
-      <button 
-        v-if="userRole === 'super-admin'"
-        class="tab-btn" 
-        :class="{ active: activeTab === 'users' }" 
-        @click="activeTab = 'users'"
-      >
-        <Icon name="user" size="18" />
-        <span>Admin Profiles</span>
-      </button>
-    </div>
-
     <!-- Main View Section based on Active Tab -->
     <div v-if="activeTab === 'dashboard'" class="tab-content">
       <MetricsOverview />
@@ -220,17 +153,17 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useGlassesSystem } from '../composables/useGlassesSystem';
-import Icon from '../components/Icon.vue';
-import MetricsOverview from '../components/MetricsOverview.vue';
-import AnalyticsCharts from '../components/AnalyticsCharts.vue';
-import InventoryManager from '../components/InventoryManager.vue';
-import PrescriptionOrders from '../components/PrescriptionOrders.vue';
-import FrameConfigurator from '../components/FrameConfigurator.vue';
-import AdminProfiles from '../components/AdminProfiles.vue';
+import Icon from '../components/common/Icon.vue';
+import MetricsOverview from '../components/common/MetricsOverview.vue';
+import AnalyticsCharts from '../components/analytics/AnalyticsCharts.vue';
+import InventoryManager from '../components/frames/InventoryManager.vue';
+import PrescriptionOrders from '../components/orders/PrescriptionOrders.vue';
+import FrameConfigurator from '../components/frames/FrameConfigurator.vue';
+import AdminProfiles from '../components/stores/AdminProfiles.vue';
 
 defineEmits(['quick-transfer', 'open-order-modal', 'open-frame-modal']);
 
-const { systemAMetrics, activeStore, activeTab, userRole } = useGlassesSystem();
+const { systemAMetrics, activeStore, activeTab } = useGlassesSystem();
 
 onMounted(() => {
   activeStore.value = 'A';
@@ -377,34 +310,6 @@ onMounted(() => {
 .kpi-value { font-size: 1.75rem; font-weight: 800; font-family: var(--font-heading); color: var(--text-main); }
 .unit { font-size: 0.9rem; color: var(--text-dim); }
 .card-footer { font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 10px; }
-
-.system-tabs-nav {
-  padding: 6px;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-}
-
-.tab-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-weight: 600;
-  font-size: 0.88rem;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  white-space: nowrap;
-
-  &.active {
-    background: var(--system-a-gradient);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
-  }
-}
 
 .transfers-header-banner {
   padding: 20px 24px;

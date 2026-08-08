@@ -62,3 +62,5 @@ export class OrderEntity {
   @Column({ nullable: true })
   notes?: string;
 }
+
+export { OrderEntity as Order };

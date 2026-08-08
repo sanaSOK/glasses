@@ -23,3 +23,5 @@ export class UserEntity {
   @Column({ default: true })
   isActive: boolean;
 }
+
+export { UserEntity as User };

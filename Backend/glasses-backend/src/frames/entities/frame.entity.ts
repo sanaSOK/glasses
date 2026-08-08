@@ -56,3 +56,5 @@ export class FrameEntity {
   @Column({ type: 'boolean', default: true })
   blueLightFilterDefault: boolean;
 }
+
+export { FrameEntity as Frame };

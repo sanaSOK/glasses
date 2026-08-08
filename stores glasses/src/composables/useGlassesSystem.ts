@@ -659,6 +659,11 @@ export function useGlassesSystem() {
           activeStore.value = 'A';
         }
 
+        activeTab.value = 'dashboard';
+        const targetPath = data.user.role === 'admin' ? '/admin' : '/super-admin';
+        window.history.pushState({}, '', targetPath);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+
         showToast('Welcome Back', `Signed in as ${data.user.email} (${data.user.name})`, 'success');
         return { success: true };
       } else {
@@ -668,11 +673,17 @@ export function useGlassesSystem() {
       if (email.toLowerCase() === 'superadmin@gmail.com') {
         currentUser.value = { id: 'usr-001', email: 'superadmin@gmail.com', name: 'Super Admin Executive', role: 'super-admin', store: 'ALL' };
         activeStore.value = 'A';
+        activeTab.value = 'dashboard';
+        window.history.pushState({}, '', '/super-admin');
+        window.dispatchEvent(new PopStateEvent('popstate'));
         showToast('Local Sign In', 'Signed in as Super Admin (superadmin@gmail.com)', 'success');
         return { success: true };
       } else if (email.toLowerCase() === 'admin@gmail.com') {
         currentUser.value = { id: 'usr-002', email: 'admin@gmail.com', name: 'System B Store Admin', role: 'admin', store: 'B' };
         activeStore.value = 'B';
+        activeTab.value = 'dashboard';
+        window.history.pushState({}, '', '/admin');
+        window.dispatchEvent(new PopStateEvent('popstate'));
         showToast('Local Sign In', 'Signed in as Store Admin (admin@gmail.com)', 'success');
         return { success: true };
       }
@@ -682,6 +693,10 @@ export function useGlassesSystem() {
 
   const logoutUser = () => {
     currentUser.value = null;
+    activeStore.value = 'ALL';
+    activeTab.value = 'dashboard';
+    window.history.pushState({}, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
     showToast('Signed Out', 'You have been signed out of your session.', 'info');
   };
 

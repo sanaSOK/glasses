@@ -1,44 +1,54 @@
 <template>
   <div class="app-container">
-    <!-- Top Fixed Header -->
-    <HeaderNav 
+    <!-- Public Website Storefront View (Route: / or /store) -->
+    <PublicWebsiteView 
+      v-if="isPublicWebsite" 
       @open-order-modal="isOrderModalOpen = true"
-      @open-transfer-modal="openTransferModal(null)"
       @open-login-modal="isLoginModalOpen = true"
     />
 
-    <!-- App Body Layout (Sidebar + Main Content Area) -->
-    <div class="main-layout">
-      <!-- Sidebar Navigation -->
-      <SidebarNav />
+    <!-- Admin Portals Management View (Route: /super-admin, /admin, /master) -->
+    <template v-else>
+      <!-- Top Fixed Header -->
+      <HeaderNav 
+        @open-order-modal="isOrderModalOpen = true"
+        @open-transfer-modal="openTransferModal(null)"
+        @open-login-modal="isLoginModalOpen = true"
+      />
 
-      <!-- Active Content View Area -->
-      <main class="content-area">
-        <!-- Portal 1: 👑 Super Admin Portal (/super-admin or /systemA) -->
-        <SystemAView 
-          v-if="isSuperAdmin" 
-          @quick-transfer="openTransferModal"
-          @open-order-modal="isOrderModalOpen = true"
-          @open-frame-modal="isFrameModalOpen = true"
-        />
+      <!-- App Body Layout (Sidebar + Main Content Area) -->
+      <div class="main-layout">
+        <!-- Sidebar Navigation -->
+        <SidebarNav />
 
-        <!-- Portal 2: 🛡️ Store Admin Portal (/admin or /systemB) -->
-        <SystemBView 
-          v-else-if="isStoreAdmin" 
-          @quick-transfer="openTransferModal"
-          @open-order-modal="isOrderModalOpen = true"
-          @open-frame-modal="isFrameModalOpen = true"
-        />
+        <!-- Active Content View Area -->
+        <main class="content-area">
+          <!-- Portal 1: 👑 Super Admin Portal (/super-admin or /systemA) -->
+          <SystemAView 
+            v-if="isSuperAdmin" 
+            @quick-transfer="openTransferModal"
+            @open-order-modal="isOrderModalOpen = true"
+            @open-frame-modal="isFrameModalOpen = true"
+          />
 
-        <!-- Combined Master Executive View (/) -->
-        <MasterView 
-          v-else 
-          @open-transfer-modal="openTransferModal(null)"
-          @open-order-modal="isOrderModalOpen = true"
-          @open-frame-modal="isFrameModalOpen = true"
-        />
-      </main>
-    </div>
+          <!-- Portal 2: 🛡️ Store Admin Portal (/admin or /systemB) -->
+          <SystemBView 
+            v-else-if="isStoreAdmin" 
+            @quick-transfer="openTransferModal"
+            @open-order-modal="isOrderModalOpen = true"
+            @open-frame-modal="isFrameModalOpen = true"
+          />
+
+          <!-- Combined Master Executive View (/master) -->
+          <MasterView 
+            v-else 
+            @open-transfer-modal="openTransferModal(null)"
+            @open-order-modal="isOrderModalOpen = true"
+            @open-frame-modal="isFrameModalOpen = true"
+          />
+        </main>
+      </div>
+    </template>
 
     <!-- Modals -->
     <LoginModal
@@ -87,19 +97,20 @@ import { ref } from 'vue';
 import { useGlassesSystem } from './composables/useGlassesSystem';
 import { useRouter } from './router';
 import type { FrameItem } from './types/glasses';
-import HeaderNav from './components/HeaderNav.vue';
-import SidebarNav from './components/SidebarNav.vue';
+import PublicWebsiteView from './views/PublicWebsiteView.vue';
+import HeaderNav from './components/common/HeaderNav.vue';
+import SidebarNav from './components/common/SidebarNav.vue';
 import SystemAView from './views/SystemAView.vue';
 import SystemBView from './views/SystemBView.vue';
 import MasterView from './views/MasterView.vue';
-import NewOrderModal from './components/NewOrderModal.vue';
-import NewFrameModal from './components/NewFrameModal.vue';
-import LoginModal from './components/LoginModal.vue';
-import CrossStoreTransferModal from './components/CrossStoreTransferModal.vue';
-import Icon from './components/Icon.vue';
+import NewOrderModal from './components/orders/NewOrderModal.vue';
+import NewFrameModal from './components/frames/NewFrameModal.vue';
+import LoginModal from './components/auth/LoginModal.vue';
+import CrossStoreTransferModal from './components/stores/CrossStoreTransferModal.vue';
+import Icon from './components/common/Icon.vue';
 
 const { toasts, removeToast } = useGlassesSystem();
-const { isSuperAdmin, isStoreAdmin } = useRouter();
+const { isSuperAdmin, isStoreAdmin, isPublicWebsite } = useRouter();
 
 const isLoginModalOpen = ref(false);
 const isOrderModalOpen = ref(false);
