@@ -15,12 +15,7 @@
 
       <!-- Filter Controls -->
       <div class="filters-group">
-        <!-- Store System Filter -->
-        <select v-model="selectedStoreFilter" class="filter-select">
-          <option value="ALL">All Stores (A + B)</option>
-          <option value="A">System A (Luxury)</option>
-          <option value="B">System B (Express)</option>
-        </select>
+
 
         <!-- Material Filter -->
         <select v-model="selectedMaterial" class="filter-select">

@@ -135,6 +135,7 @@ const openTransferModal = (frame: FrameItem | null) => {
 }
 
 .main-layout {
+  position: relative;
   display: flex;
   gap: 20px;
   align-items: flex-start;
@@ -143,6 +144,7 @@ const openTransferModal = (frame: FrameItem | null) => {
 .content-area {
   flex: 1;
   min-width: 0;
+  margin-left: 280px;
 }
 
 .tab-view {
@@ -209,6 +211,9 @@ const openTransferModal = (frame: FrameItem | null) => {
 @media (max-width: 1024px) {
   .main-layout {
     flex-direction: column;
+  }
+  .content-area {
+    margin-left: 0;
   }
 }
 

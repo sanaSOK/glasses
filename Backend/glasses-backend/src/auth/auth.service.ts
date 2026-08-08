@@ -59,7 +59,6 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException('Invalid Gmail email or password');
     }
 
-    // Compare plain password (default seed is 'password123')
     if (user.passwordHash !== dto.password) {
       throw new UnauthorizedException('Invalid Gmail email or password');
     }
@@ -97,7 +96,10 @@ export class AuthService implements OnModuleInit {
 
     try {
       await this.userRepository.save(newUser);
-    } catch (e) {
+    } catch (e) {}
+
+    const existsInFallback = this.fallbackUsers.some(u => u.email.toLowerCase() === newUser.email.toLowerCase());
+    if (!existsInFallback) {
       this.fallbackUsers.push(newUser);
     }
 
@@ -113,11 +115,22 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  /**
+   * =========================================================================
+   * FETCH ALL ADMIN USERS FROM DATABASE (MySQL / PostgreSQL)
+   * =========================================================================
+   * Queries TypeORM UserRepository for all active Super Admin & Store Admin
+   * user accounts stored in the database to display across all store views.
+   */
   async findAll() {
     try {
-      return await this.userRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive'] });
-    } catch (e) {
-      return this.fallbackUsers.map(({ passwordHash, ...u }) => u);
-    }
+      // Query all admin user records directly from database table 'users'
+      const dbUsers = await this.userRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive'] });
+      if (dbUsers && dbUsers.length > 0) {
+        return dbUsers;
+      }
+    } catch (e) {}
+    // Fallback to in-memory admin list if database is currently offline
+    return this.fallbackUsers.map(({ passwordHash, ...u }) => u);
   }
 }

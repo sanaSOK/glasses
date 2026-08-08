@@ -95,30 +95,35 @@
 
             <div class="form-group">
               <label class="form-label required">Password</label>
-              <input 
-                type="password" 
-                v-model="regForm.password" 
-                class="form-input" 
-                placeholder="••••••••" 
-                required 
-              />
+              <div class="password-input-wrapper">
+                <input 
+                  :type="showPassword ? 'text' : 'password'" 
+                  v-model="regForm.password" 
+                  class="form-input password-input" 
+                  placeholder="••••••••" 
+                  required 
+                />
+                <button 
+                  type="button" 
+                  class="toggle-pwd-btn" 
+                  @click="showPassword = !showPassword"
+                  :title="showPassword ? 'Hide password' : 'Show password'"
+                >
+                  <Icon :name="showPassword ? 'eye-off' : 'eye'" size="18" color="#94a3b8" />
+                </button>
+              </div>
             </div>
 
-            <div class="form-group">
-              <label class="form-label required">Admin Role</label>
-              <select v-model="regForm.role" class="form-select" required>
-                <option value="super-admin">👑 Super Admin (All Access)</option>
-                <option value="admin">🛡️ Store Admin (Store Level)</option>
-              </select>
-            </div>
-
+            <!-- Custom Manual Text Input for Assigned Store Scope -->
             <div class="form-group">
               <label class="form-label required">Assigned Store Scope</label>
-              <select v-model="regForm.store" class="form-select" required>
-                <option value="ALL">All Stores (System A + B)</option>
-                <option value="A">System A (Luxury Store)</option>
-                <option value="B">System B (Express Store)</option>
-              </select>
+              <input 
+                type="text" 
+                v-model="regForm.store" 
+                class="form-input" 
+                placeholder="e.g. System B (Express Store)" 
+                required 
+              />
             </div>
 
             <div v-if="regError" class="error-msg">
@@ -148,6 +153,7 @@ const { adminUsers, fetchAdminUsers, registerNewAdminUser } = useGlassesSystem()
 
 const isRegisterModalOpen = ref(false);
 const isSubmitting = ref(false);
+const showPassword = ref(false);
 const regError = ref('');
 
 const regForm = reactive({
@@ -155,16 +161,17 @@ const regForm = reactive({
   name: '',
   password: 'password123',
   role: 'admin' as 'super-admin' | 'admin',
-  store: 'B' as 'A' | 'B' | 'ALL'
+  store: 'System B (Express Store)'
 });
 
-const getStoreLabel = (store: 'A' | 'B' | 'ALL') => {
+const getStoreLabel = (store: string) => {
   if (store === 'A') return 'System A (Luxury)';
   if (store === 'B') return 'System B (Express)';
-  return 'All Systems (Global)';
+  if (store === 'ALL') return 'All Systems (Global)';
+  return store || 'System Store';
 };
 
-const getStoreTagClass = (store: 'A' | 'B' | 'ALL') => {
+const getStoreTagClass = (store: string) => {
   if (store === 'A') return 't-a';
   if (store === 'B') return 't-b';
   return 't-all';
@@ -174,13 +181,20 @@ const handleRegister = async () => {
   isSubmitting.value = true;
   regError.value = '';
 
-  const res = await registerNewAdminUser({ ...regForm });
+  const res = await registerNewAdminUser({ 
+    email: regForm.email,
+    name: regForm.name,
+    password: regForm.password,
+    role: 'admin',
+    store: regForm.store as any
+  });
   isSubmitting.value = false;
 
   if (res.success) {
     isRegisterModalOpen.value = false;
     regForm.email = '';
     regForm.name = '';
+    regForm.store = 'System B (Express Store)';
   } else {
     regError.value = res.message || 'Failed to register admin profile';
   }
@@ -418,6 +432,36 @@ onMounted(() => {
   background: var(--bg-input);
   color: var(--text-main);
   font-size: 0.88rem;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input {
+  width: 100%;
+  padding-right: 42px !important;
+}
+
+.toggle-pwd-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--text-main);
+  }
 }
 
 .error-msg {

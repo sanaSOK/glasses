@@ -2,260 +2,263 @@
   <Teleport to="body">
     <div v-if="isOpen" class="modal-overlay animate-fade-in" @click.self="$emit('close')">
       <div class="glass-panel modal-card large-modal">
-        <!-- Modal Header -->
-        <div class="modal-header">
-          <div class="header-title">
-            <div class="header-icon-box">
-              <Icon name="glasses" size="24" color="#06b6d4" />
+        <form @submit.prevent="handleSubmit" class="modal-card-form">
+          <!-- Fixed Sticky Modal Header -->
+          <div class="modal-header">
+            <div class="header-title">
+              <div class="header-icon-box">
+                <Icon name="glasses" size="24" color="#06b6d4" />
+              </div>
+              <div>
+                <h3>Add New Frame Item Model</h3>
+                <p>Create & register a new eyewear catalog model into Database</p>
+              </div>
             </div>
-            <div>
-              <h3>Add New Frame Item Model</h3>
-              <p>Create & register a new eyewear catalog model into Database</p>
-            </div>
+            <button type="button" class="close-btn" @click="$emit('close')">
+              <Icon name="x" size="20" />
+            </button>
           </div>
-          <button class="close-btn" @click="$emit('close')">
-            <Icon name="x" size="20" />
-          </button>
-        </div>
 
-        <!-- Form Body -->
-        <form @submit.prevent="handleSubmit" class="modal-form-body">
-          <div class="form-columns-layout">
-            <!-- Left Column: Primary Specifications -->
-            <div class="form-col">
-              <!-- Target Store System -->
-              <div class="form-group">
-                <label class="form-label required">Target System Store</label>
-                <div class="store-radio-group">
-                  <label class="radio-card" :class="{ active: form.store === 'A' }">
-                    <input type="radio" v-model="form.store" value="A" hidden />
-                    <span class="dot dot-a"></span>
-                    <div>
-                      <span class="r-title">System A (Luxury)</span>
-                      <span class="r-desc">Titanium, Wood & Flagship Optics</span>
-                    </div>
-                  </label>
-
-                  <label class="radio-card" :class="{ active: form.store === 'B' }">
-                    <input type="radio" v-model="form.store" value="B" hidden />
-                    <span class="dot dot-b"></span>
-                    <div>
-                      <span class="r-title">System B (Express)</span>
-                      <span class="r-desc">Flex-Beta Alloys & Smart AR Frames</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <!-- Frame Name & SKU Code -->
-              <div class="form-row">
-                <div class="form-group flex-2">
-                  <label class="form-label required">Frame Model Name</label>
-                  <input 
-                    type="text" 
-                    v-model="form.name" 
-                    class="form-input" 
-                    placeholder="e.g. Apex Titan Cyber" 
-                    required 
-                  />
-                </div>
-                <div class="form-group flex-1">
-                  <label class="form-label required">SKU Code</label>
-                  <input 
-                    type="text" 
-                    v-model="form.code" 
-                    class="form-input" 
-                    placeholder="e.g. VC-A950-TIT" 
-                    required 
-                  />
-                </div>
-              </div>
-
-              <!-- Pricing & Financials -->
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label required">Retail Price ($)</label>
-                  <input 
-                    type="number" 
-                    v-model.number="form.price" 
-                    class="form-input" 
-                    min="1" 
-                    placeholder="349" 
-                    required 
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label required">Wholesale Cost ($)</label>
-                  <input 
-                    type="number" 
-                    v-model.number="form.cost" 
-                    class="form-input" 
-                    min="1" 
-                    placeholder="110" 
-                    required 
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label required">Initial Stock</label>
-                  <input 
-                    type="number" 
-                    v-model.number="form.stock" 
-                    class="form-input" 
-                    min="0" 
-                    placeholder="25" 
-                    required 
-                  />
-                </div>
-              </div>
-
-              <!-- Materials & Design Specs -->
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label required">Frame Material</label>
-                  <select v-model="form.material" class="form-select" required>
-                    <option value="Titanium">Titanium</option>
-                    <option value="Acetate">Acetate</option>
-                    <option value="Premium Wood">Premium Wood</option>
-                    <option value="Flex-Beta">Flex-Beta</option>
-                    <option value="Alloy">Alloy</option>
-                    <option value="Stainless">Stainless</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label required">Rim Construction</label>
-                  <select v-model="form.rim" class="form-select" required>
-                    <option value="Rimless">Rimless</option>
-                    <option value="Full Rim">Full Rim</option>
-                    <option value="Semi-Rimless">Semi-Rimless</option>
-                    <option value="Bold Square">Bold Square</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label class="form-label required">Design Style</label>
-                  <select v-model="form.style" class="form-select" required>
-                    <option value="Executive Rectangle">Executive Rectangle</option>
-                    <option value="Aviator">Aviator</option>
-                    <option value="Round Optics">Round Optics</option>
-                    <option value="Cat-Eye">Cat-Eye</option>
-                    <option value="Wayfarer">Wayfarer</option>
-                    <option value="Geometric">Geometric</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Column: Local Image Upload & Live Preview -->
-            <div class="form-col">
-              <!-- Frame Photo Source Selector (Upload File vs Web URL) -->
-              <div class="form-group">
-                <div class="upload-mode-header">
-                  <label class="form-label required">Frame Image</label>
-                  <div class="mode-tabs">
-                    <button 
-                      type="button" 
-                      class="mode-btn" 
-                      :class="{ active: uploadMode === 'file' }"
-                      @click="uploadMode = 'file'"
-                    >
-                      📁 Upload File
-                    </button>
-                    <button 
-                      type="button" 
-                      class="mode-btn" 
-                      :class="{ active: uploadMode === 'url' }"
-                      @click="uploadMode = 'url'"
-                    >
-                      🔗 Web URL
-                    </button>
+          <!-- Scrollable Form Body Content -->
+          <div class="modal-form-scroll-body">
+            <div class="form-columns-layout">
+              <!-- Left Column: Primary Specifications -->
+              <div class="form-col">
+                <!-- Frame Name & SKU Code -->
+                <div class="form-row">
+                  <div class="form-group flex-2">
+                    <label class="form-label required">Frame Model Name</label>
+                    <input 
+                      type="text" 
+                      v-model="form.name" 
+                      class="form-input" 
+                      placeholder="e.g. Apex Titan Cyber" 
+                      required 
+                    />
+                  </div>
+                  <div class="form-group flex-1">
+                    <label class="form-label required">SKU Code</label>
+                    <input 
+                      type="text" 
+                      v-model="form.code" 
+                      class="form-input" 
+                      placeholder="e.g. VC-A950-TIT" 
+                      required 
+                    />
                   </div>
                 </div>
 
-                <!-- Mode 1: Local File Drag & Drop Upload Zone -->
-                <div v-if="uploadMode === 'file'" class="file-upload-wrapper">
-                  <input 
-                    type="file" 
-                    ref="fileInputRef" 
-                    accept="image/png, image/jpeg, image/jpg, image/webp" 
-                    @change="onFileChange" 
-                    hidden 
-                  />
+                <!-- Pricing & Financials -->
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label required">Retail Price ($)</label>
+                    <input 
+                      type="number" 
+                      v-model.number="form.price" 
+                      class="form-input" 
+                      min="1" 
+                      placeholder="349" 
+                      required 
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label required">Wholesale Cost ($)</label>
+                    <input 
+                      type="number" 
+                      v-model.number="form.cost" 
+                      class="form-input" 
+                      min="1" 
+                      placeholder="110" 
+                      required 
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label required">Initial Stock</label>
+                    <input 
+                      type="number" 
+                      v-model.number="form.stock" 
+                      class="form-input" 
+                      min="0" 
+                      placeholder="25" 
+                      required 
+                    />
+                  </div>
+                </div>
 
-                  <div 
-                    class="dropzone-box" 
-                    :class="{ 'is-dragging': isDragging, 'has-file': selectedFileName }"
-                    @click="triggerFileInput"
-                    @dragover.prevent="isDragging = true"
-                    @dragleave.prevent="isDragging = false"
-                    @drop.prevent="onFileDrop"
-                  >
-                    <div v-if="!selectedFileName" class="dropzone-empty">
-                      <div class="upload-icon-circle">
-                        <Icon name="plus" size="22" color="#06b6d4" />
-                      </div>
-                      <span class="drop-title">Click to upload photo or drag & drop</span>
-                      <span class="drop-subtitle">PNG, JPG, WEBP formats supported</span>
-                    </div>
+                <!-- Materials & Design Specs -->
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label required">Frame Material</label>
+                    <select v-model="form.material" class="form-select" required>
+                      <option value="Titanium">Titanium</option>
+                      <option value="Acetate">Acetate</option>
+                      <option value="Premium Wood">Premium Wood</option>
+                      <option value="Flex-Beta">Flex-Beta</option>
+                      <option value="Alloy">Alloy</option>
+                      <option value="Stainless">Stainless</option>
+                    </select>
+                  </div>
 
-                    <div v-else class="dropzone-filled">
-                      <img :src="form.imageUrl" class="uploaded-thumb" alt="Uploaded Preview" />
-                      <div class="file-meta">
-                        <span class="file-name">{{ selectedFileName }}</span>
-                        <span class="file-size">{{ selectedFileSize }}</span>
-                      </div>
-                      <button type="button" class="btn-remove-file" @click.stop="clearSelectedFile">
-                        <Icon name="x" size="16" />
+                  <div class="form-group">
+                    <label class="form-label required">Rim Construction</label>
+                    <select v-model="form.rim" class="form-select" required>
+                      <option value="Rimless">Rimless</option>
+                      <option value="Full Rim">Full Rim</option>
+                      <option value="Semi-Rimless">Semi-Rimless</option>
+                      <option value="Bold Square">Bold Square</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label required">Design Style</label>
+                    <select v-model="form.style" class="form-select" required>
+                      <option value="Executive Rectangle">Executive Rectangle</option>
+                      <option value="Aviator">Aviator</option>
+                      <option value="Round Optics">Round Optics</option>
+                      <option value="Cat-Eye">Cat-Eye</option>
+                      <option value="Wayfarer">Wayfarer</option>
+                      <option value="Geometric">Geometric</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Weight & Stock Alert Thresholds -->
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label class="form-label">Frame Weight (grams)</label>
+                    <input 
+                      type="number" 
+                      v-model.number="form.weightGrams" 
+                      class="form-input" 
+                      min="1" 
+                      placeholder="16" 
+                    />
+                  </div>
+
+                  <div class="form-group flex-1">
+                    <label class="form-label">Min Stock Alert Threshold</label>
+                    <input 
+                      type="number" 
+                      v-model.number="form.minStockAlert" 
+                      class="form-input" 
+                      min="1" 
+                      placeholder="6" 
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Local Image Upload & Live Preview -->
+              <div class="form-col">
+                <!-- Frame Photo Source Selector (Upload File vs Web URL) -->
+                <div class="form-group">
+                  <div class="upload-mode-header">
+                    <label class="form-label required">Frame Image</label>
+                    <div class="mode-tabs">
+                      <button 
+                        type="button" 
+                        class="mode-btn" 
+                        :class="{ active: uploadMode === 'file' }"
+                        @click="uploadMode = 'file'"
+                      >
+                        📁 Upload File
+                      </button>
+                      <button 
+                        type="button" 
+                        class="mode-btn" 
+                        :class="{ active: uploadMode === 'url' }"
+                        @click="uploadMode = 'url'"
+                      >
+                        🔗 Web URL
                       </button>
                     </div>
                   </div>
-                </div>
 
-                <!-- Mode 2: Web Image URL Input -->
-                <div v-else class="url-input-wrapper">
-                  <input 
-                    type="url" 
-                    v-model="form.imageUrl" 
-                    class="form-input" 
-                    placeholder="https://images.unsplash.com/..." 
-                    required 
-                  />
-                </div>
-              </div>
+                  <!-- Mode 1: Local File Drag & Drop Upload Zone -->
+                  <div v-if="uploadMode === 'file'" class="file-upload-wrapper">
+                    <input 
+                      type="file" 
+                      ref="fileInputRef" 
+                      accept="image/png, image/jpeg, image/jpg, image/webp" 
+                      @change="onFileChange" 
+                      hidden 
+                    />
 
-              <!-- Frame Features & Smart Tech -->
-              <div class="form-group">
-                <label class="form-label">Frame Capabilities</label>
-                <div class="checkbox-group">
-                  <label class="check-item">
-                    <input type="checkbox" v-model="form.smartTechEnabled" />
-                    <span>Smart AR Audio Touch Enabled</span>
-                  </label>
-                  <label class="check-item">
-                    <input type="checkbox" v-model="form.blueLightFilterDefault" />
-                    <span>Blue-Light Filter Default</span>
-                  </label>
-                </div>
-              </div>
+                    <div 
+                      class="dropzone-box" 
+                      :class="{ 'is-dragging': isDragging, 'has-file': selectedFileName }"
+                      @click="triggerFileInput"
+                      @dragover.prevent="isDragging = true"
+                      @dragleave.prevent="isDragging = false"
+                      @drop.prevent="onFileDrop"
+                    >
+                      <div v-if="!selectedFileName" class="dropzone-empty">
+                        <div class="upload-icon-circle">
+                          <Icon name="plus" size="22" color="#06b6d4" />
+                        </div>
+                        <span class="drop-title">Click to upload photo or drag & drop</span>
+                        <span class="drop-subtitle">PNG, JPG, WEBP formats supported</span>
+                      </div>
 
-              <!-- Live Frame Preview Card -->
-              <div class="preview-card-box">
-                <span class="preview-tag">LIVE FRAME PREVIEW</span>
-                <div class="preview-frame-card">
-                  <img :src="form.imageUrl || fallbackImg" class="preview-img" alt="Preview" />
-                  <div class="preview-details">
-                    <div class="p-top">
-                      <span class="p-store-badge" :class="form.store === 'A' ? 'b-a' : 'b-b'">
-                        System {{ form.store }}
-                      </span>
-                      <span class="p-price">${{ form.price || 0 }}</span>
+                      <div v-else class="dropzone-filled">
+                        <img :src="form.imageUrl" class="uploaded-thumb" alt="Uploaded Preview" />
+                        <div class="file-meta">
+                          <span class="file-name">{{ selectedFileName }}</span>
+                          <span class="file-size">{{ selectedFileSize }}</span>
+                        </div>
+                        <button type="button" class="btn-remove-file" @click.stop="clearSelectedFile">
+                          <Icon name="x" size="16" />
+                        </button>
+                      </div>
                     </div>
-                    <h4 class="p-name">{{ form.name || 'New Model Name' }}</h4>
-                    <span class="p-code">{{ form.code || 'VC-XXXX' }}</span>
-                    <div class="p-tags">
-                      <span class="p-tag">{{ form.material }}</span>
-                      <span class="p-tag">{{ form.rim }}</span>
-                      <span class="p-tag">{{ form.weightGrams }}g</span>
+                  </div>
+
+                  <!-- Mode 2: Web Image URL Input -->
+                  <div v-else class="url-input-wrapper">
+                    <input 
+                      type="url" 
+                      v-model="form.imageUrl" 
+                      class="form-input" 
+                      placeholder="https://images.unsplash.com/..." 
+                      required 
+                    />
+                  </div>
+                </div>
+
+                <!-- Frame Features & Smart Tech -->
+                <div class="form-group">
+                  <label class="form-label">Frame Capabilities</label>
+                  <div class="checkbox-group">
+                    <label class="check-item">
+                      <input type="checkbox" v-model="form.smartTechEnabled" />
+                      <span>Smart AR Audio Touch Enabled</span>
+                    </label>
+                    <label class="check-item">
+                      <input type="checkbox" v-model="form.blueLightFilterDefault" />
+                      <span>Blue-Light Filter Default</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Live Frame Preview Card -->
+                <div class="preview-card-box">
+                  <span class="preview-tag">LIVE FRAME PREVIEW</span>
+                  <div class="preview-frame-card">
+                    <img :src="form.imageUrl || fallbackImg" class="preview-img" alt="Preview" />
+                    <div class="preview-details">
+                      <div class="p-top">
+                        <span class="p-store-badge" :class="form.store === 'A' ? 'b-a' : 'b-b'">
+                          System {{ form.store }}
+                        </span>
+                        <span class="p-price">${{ form.price || 0 }}</span>
+                      </div>
+                      <h4 class="p-name">{{ form.name || 'New Model Name' }}</h4>
+                      <span class="p-code">{{ form.code || 'VC-XXXX' }}</span>
+                      <div class="p-tags">
+                        <span class="p-tag">{{ form.material }}</span>
+                        <span class="p-tag">{{ form.rim }}</span>
+                        <span class="p-tag">{{ form.weightGrams }}g</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -263,7 +266,7 @@
             </div>
           </div>
 
-          <!-- Modal Actions Footer -->
+          <!-- Fixed Sticky Modal Actions Footer -->
           <div class="modal-footer">
             <button type="button" class="btn-ghost" @click="$emit('close')">Cancel</button>
             <button type="submit" class="btn-primary">
@@ -387,33 +390,62 @@ const handleSubmit = async () => {
 
 .modal-card {
   width: 100%;
-  max-width: 880px;
+  max-width: 1180px;
   max-height: 90vh;
-  overflow-y: auto;
-  padding: 28px;
+  padding: 0;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-glass);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-card-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 90vh;
+  overflow: hidden;
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
+  padding: 24px 36px;
   border-bottom: 1px solid var(--border-color);
+  background: rgba(13, 19, 33, 0.95);
+  backdrop-filter: blur(12px);
+  z-index: 10;
+  margin-bottom: 0;
+}
+
+.modal-form-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 36px;
 }
 
 .header-title {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+}
+
+.header-title h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.header-title p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
 }
 
 .header-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   background: rgba(6, 182, 212, 0.15);
   display: flex;
   align-items: center;
@@ -422,19 +454,19 @@ const handleSubmit = async () => {
 
 .form-columns-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 36px;
 }
 
 .form-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .form-row {
   display: flex;
-  gap: 12px;
+  gap: 16px;
 }
 
 .flex-1 { flex: 1; }
@@ -443,11 +475,11 @@ const handleSubmit = async () => {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .form-label {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -458,12 +490,12 @@ const handleSubmit = async () => {
 }
 
 .form-input, .form-select {
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
   background: var(--bg-input);
   color: var(--text-main);
-  font-size: 0.88rem;
+  font-size: 0.92rem;
 }
 
 .store-radio-group {
@@ -742,10 +774,14 @@ const handleSubmit = async () => {
 .modal-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 24px;
-  padding-top: 16px;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 36px;
   border-top: 1px solid var(--border-color);
+  background: rgba(13, 19, 33, 0.95);
+  backdrop-filter: blur(12px);
+  z-index: 10;
+  margin-top: 0;
 }
 
 .close-btn {

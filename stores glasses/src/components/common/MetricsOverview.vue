@@ -87,64 +87,7 @@
       </div>
     </div>
 
-    <!-- Store Summary Panel -->
-    <div class="store-comparison-row" :class="{ 'single-card-row': activeStore !== 'ALL' }">
-      <!-- System A Summary Panel -->
-      <div v-if="activeStore === 'A' || activeStore === 'ALL'" class="glass-panel store-summary-card card-a">
-        <div class="summary-header">
-          <div class="header-title-box">
-            <span class="dot dot-a"></span>
-            <div>
-              <h3>Glasses System A</h3>
-              <p>Luxury & Prescription Optics Flagship</p>
-            </div>
-          </div>
-          <span class="badge badge-system-a">Flagship A</span>
-        </div>
-        <div class="summary-stats">
-          <div class="stat-item">
-            <span class="stat-name">Active Catalog</span>
-            <span class="stat-val">{{ systemAMetrics.framesCount }} Models</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-name">Total Stock</span>
-            <span class="stat-val">{{ systemAMetrics.totalStock }} Units</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-name">Revenue Share</span>
-            <span class="stat-val">58.5%</span>
-          </div>
-        </div>
-      </div>
 
-      <!-- System B Summary Panel -->
-      <div v-if="activeStore === 'B' || activeStore === 'ALL'" class="glass-panel store-summary-card card-b">
-        <div class="summary-header">
-          <div class="header-title-box">
-            <span class="dot dot-b"></span>
-            <div>
-              <h3>Glasses System B</h3>
-              <p>OptiCare Express & AR Smart Frames</p>
-            </div>
-          </div>
-          <span class="badge badge-system-b">Express B</span>
-        </div>
-        <div class="summary-stats">
-          <div class="stat-item">
-            <span class="stat-name">Active Catalog</span>
-            <span class="stat-val">{{ systemBMetrics.framesCount }} Models</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-name">Total Stock</span>
-            <span class="stat-val">{{ systemBMetrics.totalStock }} Units</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-name">Revenue Share</span>
-            <span class="stat-val">41.5%</span>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 

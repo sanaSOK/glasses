@@ -12,6 +12,52 @@ import type {
 // Theme state
 const theme = ref<'dark' | 'light'>('dark');
 
+// Language state: 'km' (Khmer 🇰🇭) vs 'en' (English 🇬🇧)
+const currentLang = ref<'km' | 'en'>('en');
+
+const translations = {
+  en: {
+    home: 'Home',
+    collections: 'Collections',
+    configurators: 'Configurators',
+    about: 'About',
+    contacts: 'Contacts',
+    login: 'Login',
+    heroTitle: 'See the World Differently',
+    heroSub: 'Handcrafted frames designed for those who value clarity and style.',
+    shopCollection: 'Shop Collection',
+    catalogSubtitle: 'EYEWEAR CATALOG',
+    catalogTitle: 'Explore Featured Collections',
+    orderPrescription: 'Order Prescription',
+    visitStores: 'VISIT OUR STORES',
+    storeTitle: 'Flagship Stores & Service Hubs',
+    interactiveCustomizer: 'INTERACTIVE CUSTOMIZER',
+    virtualConfigurator: 'Virtual Frame Configurator',
+  },
+  km: {
+    home: 'ទំព័រដើម',
+    collections: 'កាតាឡុក',
+    configurators: 'អ្នករចនា',
+    about: 'អំពីយើង',
+    contacts: 'ទំនាក់ទំនង',
+    login: 'ចូលប្រើប្រាស់',
+    heroTitle: 'មើលពិភពលោកក្នុងទស្សនៈថ្មី',
+    heroSub: 'វ៉ែនតាកែច្នៃដោយដៃ រចនាឡើងសម្រាប់អ្នកដែលផ្តល់តម្លៃលើភាពច្បាស់ និងរចនាប័ទ្ម។',
+    shopCollection: 'ទិញទំនិញឥឡូវនេះ',
+    catalogSubtitle: 'កាតាឡុកវ៉ែនតា',
+    catalogTitle: 'ស្វែងរកបណ្តុំវ៉ែនតាឆ្នើម',
+    orderPrescription: 'បញ្ជាទិញវ៉ែនតា',
+    visitStores: 'អញ្ជើញមកកាន់ហាងយើងខ្ញុំ',
+    storeTitle: 'ហាងធំ និងមជ្ឈមណ្ឌលសេវាកម្ម',
+    interactiveCustomizer: 'ឧបករណ៍កំណត់រចនាសម្ព័ន្ធ',
+    virtualConfigurator: 'កំណត់រចនាវ៉ែនតានិម្មិត',
+  }
+};
+
+const t = (key: keyof typeof translations.en) => {
+  return translations[currentLang.value]?.[key] || translations.en[key] || key;
+};
+
 // Detect initial path to lock store scope (/super-admin -> 'A', /admin -> 'B')
 const initialPath = typeof window !== 'undefined' ? window.location.pathname : '/';
 const initialStore: SystemStore = (initialPath === '/super-admin' || initialPath === '/systemA' || initialPath === '/system-a') 
@@ -389,8 +435,22 @@ export function useGlassesSystem() {
       const framesRes = await fetch(`${API_BASE_URL}/frames`);
       if (framesRes.ok) {
         const data = await framesRes.json();
-        if (Array.isArray(data) && data.length > 0) {
-          frames.value = data;
+        const framesList = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+        if (framesList.length > 0) {
+          const FALLBACKS = [
+            'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1509695507497-903c140c43b0?auto=format&fit=crop&w=600&q=80'
+          ];
+          framesList.forEach((f: any, idx: number) => {
+            if (!f.imageUrl || f.imageUrl === '1.png' || (!f.imageUrl.startsWith('http') && !f.imageUrl.startsWith('data:image'))) {
+              f.imageUrl = FALLBACKS[idx % FALLBACKS.length];
+            }
+          });
+          frames.value = framesList;
           apiConnected.value = true;
         }
       }
@@ -399,8 +459,9 @@ export function useGlassesSystem() {
       const ordersRes = await fetch(`${API_BASE_URL}/orders`);
       if (ordersRes.ok) {
         const data = await ordersRes.json();
-        if (Array.isArray(data) && data.length > 0) {
-          orders.value = data;
+        const ordersList = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+        if (ordersList.length > 0) {
+          orders.value = ordersList;
         }
       }
 
@@ -408,8 +469,9 @@ export function useGlassesSystem() {
       const transfersRes = await fetch(`${API_BASE_URL}/transfers`);
       if (transfersRes.ok) {
         const data = await transfersRes.json();
-        if (Array.isArray(data) && data.length > 0) {
-          transfers.value = data;
+        const transfersList = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+        if (transfersList.length > 0) {
+          transfers.value = transfersList;
         }
       }
     } catch (err) {
@@ -649,25 +711,28 @@ export function useGlassesSystem() {
       });
 
       const data = await res.json();
-      if (res.ok && data.user) {
-        currentUser.value = data.user;
+      const userObj = data.user || data.data?.user;
+
+      if (res.ok && userObj) {
+        currentUser.value = userObj;
         apiConnected.value = true;
 
-        if (data.user.role === 'admin') {
+        if (userObj.role === 'admin') {
           activeStore.value = 'B';
         } else {
           activeStore.value = 'A';
         }
 
         activeTab.value = 'dashboard';
-        const targetPath = data.user.role === 'admin' ? '/admin' : '/super-admin';
+        const targetPath = userObj.role === 'admin' ? '/admin' : '/super-admin';
         window.history.pushState({}, '', targetPath);
         window.dispatchEvent(new PopStateEvent('popstate'));
 
-        showToast('Welcome Back', `Signed in as ${data.user.email} (${data.user.name})`, 'success');
+        showToast('Welcome Back', `Signed in as ${userObj.email} (${userObj.name})`, 'success');
         return { success: true };
       } else {
-        return { success: false, message: data.message || 'Invalid Gmail email or password' };
+        const errStr = data.message && data.message !== 'Login successful' ? data.message : 'Invalid Gmail email or password';
+        return { success: false, message: errStr };
       }
     } catch (err) {
       if (email.toLowerCase() === 'superadmin@gmail.com') {
@@ -700,7 +765,7 @@ export function useGlassesSystem() {
     showToast('Signed Out', 'You have been signed out of your session.', 'info');
   };
 
-  const registerNewAdminUser = async (newUserData: { email: string; name: string; password: string; role: 'super-admin' | 'admin'; store?: 'A' | 'B' | 'ALL' }) => {
+  const registerNewAdminUser = async (newUserData: { email: string; name: string; password: string; role: 'super-admin' | 'admin'; store?: string }) => {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
@@ -709,9 +774,11 @@ export function useGlassesSystem() {
       });
 
       const data = await res.json();
-      if (res.ok && data.user) {
-        adminUsers.value.push(data.user);
-        showToast('Admin Registered', `Registered ${data.user.email} (${data.user.name})`, 'success');
+      const userObj = data.user || data.data?.user;
+
+      if (res.ok && userObj) {
+        adminUsers.value.push(userObj);
+        showToast('Admin Registered', `Registered ${userObj.email} (${userObj.name})`, 'success');
         return { success: true };
       } else {
         return { success: false, message: data.message || 'Registration failed' };
@@ -730,13 +797,24 @@ export function useGlassesSystem() {
     }
   };
 
+  /**
+   * =========================================================================
+   * FETCH ALL ADMIN USERS FROM DATABASE
+   * =========================================================================
+   * Queries NestJS REST API endpoint GET /api/auth/users to retrieve all
+   * registered Store Admins & Super Admins from MySQL/PostgreSQL database.
+   * Updates `adminUsers.value` so created admins show across all stores.
+   */
   const fetchAdminUsers = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/users`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          adminUsers.value = data;
+        // Safely extract array from standard response or wrapped interceptor data
+        const usersList = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+        if (usersList.length > 0) {
+          // Display all registered database admins across all store views
+          adminUsers.value = usersList;
         }
       }
     } catch (e) {
@@ -754,6 +832,8 @@ export function useGlassesSystem() {
 
   return {
     theme,
+    currentLang,
+    t,
     activeStore,
     activeTab,
     userRole,

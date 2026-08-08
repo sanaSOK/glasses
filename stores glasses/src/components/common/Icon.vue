@@ -32,6 +32,19 @@
       <line x1="1" y1="1" x2="23" y2="23"/>
     </g>
 
+    <!-- Map Pin Circle (Store Location Icon from User Image) -->
+    <g v-else-if="name === 'map-pin-circle'">
+      <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6" fill="none"/>
+      <path d="M12 7c-1.8 0-3.2 1.4-3.2 3.2 0 2.5 3.2 6.3 3.2 6.3s3.2-3.8 3.2-6.3C15.2 8.4 13.8 7 12 7z" fill="currentColor"/>
+      <circle cx="12" cy="10.2" r="1.1" fill="none" stroke="var(--bg-main, #0d1321)" stroke-width="1.2"/>
+    </g>
+
+    <!-- Map Pin / Location -->
+    <g v-else-if="name === 'map-pin'">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </g>
+
     <!-- Layers / Dual System -->
     <g v-else-if="name === 'layers'">
       <polygon points="12 2 2 7 12 12 22 7 12 2"/>
@@ -184,6 +197,13 @@
       <line x1="1" y1="14" x2="7" y2="14"/>
       <line x1="9" y1="8" x2="15" y2="8"/>
       <line x1="17" y1="16" x2="23" y2="16"/>
+    </g>
+
+    <!-- Sign Out / Log Out (Circular Arc with Right Arrow matching user reference) -->
+    <g v-else-if="name === 'log-out' || name === 'sign-out'">
+      <path d="M12 3a9 9 0 1 0 0 18" stroke-width="2.4" />
+      <polyline points="15 16 19 12 15 8" stroke-width="2.4" />
+      <line x1="8" y1="12" x2="19" y2="12" stroke-width="2.4" />
     </g>
 
     <!-- Fallback icon -->

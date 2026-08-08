@@ -40,29 +40,29 @@
       </nav>
     </div>
 
-    <!-- Sign Out Action Box -->
-    <div class="sidebar-action-box">
-      <button class="btn-signout" @click="logoutUser" title="Sign out of current Gmail session">
-        <span class="signout-outer-ring">
-          <span class="signout-inner-red-circle">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 4L19 12L6 20V4Z" fill="#ffffff" />
-            </svg>
-          </span>
-        </span>
-        <span class="signout-text">SIGN OUT</span>
-      </button>
-    </div>
-
-    <!-- Active Store Status Banner -->
-    <div class="active-store-card" :class="storeCardClass">
-      <div class="card-header">
-        <span class="pulse-dot"></span>
-        <span class="store-scope-label">Active Scope</span>
+    <div class="sidebar-bottom-group">
+      <!-- Active Store Status Banner -->
+      <div class="active-store-card" :class="storeCardClass">
+        <div class="card-header">
+          <span class="pulse-dot"></span>
+          <span class="store-scope-label">Active Scope</span>
+        </div>
+        <div class="card-body">
+          <h4 class="scope-title">{{ scopeTitle }}</h4>
+          <p class="scope-desc">{{ scopeDesc }}</p>
+        </div>
       </div>
-      <div class="card-body">
-        <h4 class="scope-title">{{ scopeTitle }}</h4>
-        <p class="scope-desc">{{ scopeDesc }}</p>
+
+      <!-- Sign Out Action Box -->
+      <div class="sidebar-action-box">
+        <button class="btn-signout" @click="logoutUser" title="Sign out of current session">
+          <span class="signout-outer-ring">
+            <span class="signout-inner-red-circle">
+              <Icon name="sign-out" size="15" color="#ffffff" />
+            </span>
+          </span>
+          <span class="signout-text">SIGN OUT</span>
+        </button>
       </div>
     </div>
   </aside>
@@ -129,14 +129,17 @@ const storeCardClass = computed(() => {
 }
 
 .sidebar-nav {
+  position: fixed;
+  top: 96px;
+  width: 260px;
+  height: calc(100vh - 120px);
+  z-index: 30;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 16px;
-  min-height: calc(100vh - 120px);
-  width: 260px;
-  flex-shrink: 0;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  transform: none !important;
 }
 
 .sidebar-header-mobile {
@@ -175,14 +178,16 @@ const storeCardClass = computed(() => {
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   width: 100%;
   text-align: left;
+  transform: none !important;
 
   &:hover {
     color: var(--text-main);
     background: rgba(255, 255, 255, 0.04);
     border-color: var(--border-color);
+    transform: none !important;
   }
 
   &.active {
@@ -214,12 +219,18 @@ const storeCardClass = computed(() => {
   font-family: var(--font-mono);
 }
 
+.sidebar-bottom-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
 .active-store-card {
   padding: 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
   background: var(--bg-input);
-  margin-top: 24px;
 }
 
 .card-system-a {
@@ -280,32 +291,8 @@ const storeCardClass = computed(() => {
   line-height: 1.3;
 }
 
-@media (max-width: 1024px) {
-  .sidebar-nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 50;
-    height: 100vh;
-    border-radius: 0;
-    transform: translateX(-100%);
-    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
-    background: var(--bg-sidebar);
-
-    &.mobile-open {
-      transform: translateX(0);
-    }
-  }
-
-  .sidebar-header-mobile {
-    display: flex;
-  }
-}
-
 .sidebar-action-box {
-  margin-top: 14px;
-  margin-bottom: 14px;
+  width: 100%;
 }
 
 .btn-signout {
@@ -324,16 +311,17 @@ const storeCardClass = computed(() => {
   letter-spacing: 0.05em;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  transform: none !important;
 
   &:hover {
     background: linear-gradient(135deg, #f87171, #ef4444);
     box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
-    transform: translateY(-2px) scale(1.02);
+    transform: none !important;
   }
 
   &:active {
-    transform: translateY(0) scale(0.98);
+    transform: none !important;
   }
 }
 
@@ -365,5 +353,29 @@ const storeCardClass = computed(() => {
   font-weight: 800;
   font-size: 0.88rem;
   letter-spacing: 0.06em;
+}
+
+@media (max-width: 1024px) {
+  .sidebar-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    transform: translateX(-100%) !important;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
+    background: var(--bg-sidebar);
+
+    &.mobile-open {
+      transform: translateX(0) !important;
+    }
+  }
+
+  .sidebar-header-mobile {
+    display: flex;
+  }
 }
 </style>

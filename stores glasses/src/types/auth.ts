@@ -5,7 +5,7 @@ export interface User {
   email: string;
   name: string;
   role: UserRole;
-  store: 'A' | 'B' | 'ALL';
+  store: string;
 }
 
 export interface AuthState {

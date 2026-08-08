@@ -16,20 +16,21 @@
 
         <!-- Navigation Links -->
         <nav class="public-nav">
-          <button class="nav-link" :class="{ active: selectedCategory === 'ALL' }" @click="scrollToSection('catalog')">
-            Catalog
+          <button class="nav-link" @click="scrollToSection('hero')">
+            {{ t('home') }}
           </button>
-          <button class="nav-link" :class="{ active: selectedCategory === 'A' }" @click="filterStore('A')">
-            👑 System A Luxury
-          </button>
-          <button class="nav-link" :class="{ active: selectedCategory === 'B' }" @click="filterStore('B')">
-            🛡️ System B Smart AR
+          <button class="nav-link" @click="scrollToSection('catalog')">
+            {{ t('collections') }}
           </button>
           <button class="nav-link" @click="scrollToSection('customizer')">
-            Virtual Configurator
+            {{ t('configurators') }}
           </button>
           <button class="nav-link" @click="scrollToSection('stores')">
-            Store Locations
+            {{ t('about') }}
+          </button>
+          <button class="nav-link nav-store-link" @click="openGoogleMaps" title="Open Store Location & Contacts in Google Maps">
+            <Icon name="map-pin-circle" size="18" color="#06b6d4" />
+            <span>{{ t('contacts') }}</span>
           </button>
         </nav>
 
@@ -41,7 +42,27 @@
             <span>Sync DB</span>
           </button>
 
-          <!-- Theme Toggle -->
+          <!-- Single Active Flag Toggle Button (Clicking toggles language and switches active flag) -->
+          <button 
+            class="single-flag-btn" 
+            @click="currentLang = currentLang === 'km' ? 'en' : 'km'"
+            :title="currentLang === 'km' ? 'ភាសាខ្មែរ (ចុចដើម្បីប្តូរទៅ English)' : 'English (Click to switch to ភាសាខ្មែរ)'"
+          >
+            <img 
+              v-if="currentLang === 'km'" 
+              src="https://upload.wikimedia.org/wikipedia/commons/8/83/Flag_of_Cambodia.svg" 
+              alt="Khmer Flag" 
+              class="flag-single-img" 
+            />
+            <img 
+              v-else 
+              src="https://upload.wikimedia.org/wikipedia/en/a/ae/Flag_of_the_United_Kingdom.svg" 
+              alt="English Flag" 
+              class="flag-single-img" 
+            />
+          </button>
+
+          <!-- Theme Toggle (Dark / Light mode) -->
           <button class="theme-btn" @click="toggleTheme" :title="`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`">
             <Icon :name="theme === 'dark' ? 'sun' : 'moon'" size="20" />
           </button>
@@ -49,79 +70,43 @@
           <!-- Top-Right Login Button -->
           <button class="btn-login-header" @click="$emit('open-login-modal')">
             <Icon name="user" size="18" />
-            <span>Login</span>
+            <span>{{ t('login') }}</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero-section">
-      <div class="hero-content">
-        <div class="hero-text-col">
-          <span class="hero-pill">
-            <span class="sparkle">✨</span>
-            <span>NEXT-GEN OPTICS & BESPOKE CRAFTSMANSHIP</span>
-          </span>
+    <!-- Fullscreen Image Background Hero Section with 4 Auto-Scrolling Slides -->
+    <section id="hero" class="hero-section hero-fullscreen">
+      <!-- 4 Background Glasses Slides with Left-to-Right Auto Animation -->
+      <div class="hero-bg-slider">
+        <div 
+          v-for="(bgImg, idx) in heroBgImages" 
+          :key="idx" 
+          class="hero-bg-slide"
+          :class="{ active: currentBgIndex === idx }"
+          :style="{ backgroundImage: `linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.65) 100%), url(${bgImg})` }"
+        ></div>
+      </div>
 
-          <h1 class="hero-title">
-            Precision Optics Meets <span class="title-gradient">Bespoke Luxury</span> & Smart AR Eyewear
-          </h1>
+      <!-- Slide Indicator Dots -->
+      <div class="hero-bg-dots">
+        <button 
+          v-for="(_, idx) in heroBgImages" 
+          :key="idx" 
+          class="dot-btn" 
+          :class="{ active: currentBgIndex === idx }"
+          @click="currentBgIndex = idx; startBgTimer();"
+          :title="`Go to slide ${idx + 1}`"
+        ></button>
+      </div>
 
-          <p class="hero-description">
-            Discover handcrafted Japanese Titanium, aerospace-grade Acetate, and CyberPulse Smart AR Audio frames. Engineered for crystal-clear clarity and ultimate ergonomic luxury.
-          </p>
-
-          <div class="hero-cta-group">
-            <button class="btn-hero-primary" @click="scrollToSection('catalog')">
-              <Icon name="shopping-bag" size="20" />
-              <span>Explore Collection</span>
-            </button>
-
-            <button class="btn-hero-secondary" @click="scrollToSection('customizer')">
-              <Icon name="sliders" size="20" />
-              <span>Virtual Customizer</span>
-            </button>
-          </div>
-
-          <!-- Feature Bullets -->
-          <div class="hero-features">
-            <div class="feat-item">
-              <Icon name="check" size="16" color="#06b6d4" />
-              <span>HD Prescription Lenses</span>
-            </div>
-            <div class="feat-item">
-              <Icon name="check" size="16" color="#10b981" />
-              <span>BlueLight CyberShield™</span>
-            </div>
-            <div class="feat-item">
-              <Icon name="check" size="16" color="#a855f7" />
-              <span>2-Year Global Warranty</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Hero Visual Card Showcase -->
-        <div class="hero-visual-col">
-          <div class="glass-panel hero-product-card">
-            <div class="card-tag-row">
-              <span class="tag-system-a">👑 System A Luxury</span>
-              <span class="tag-price">$495</span>
-            </div>
-            <img 
-              src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80" 
-              class="hero-card-img" 
-              alt="Bespoke Titanium" 
-            />
-            <div class="card-footer-info">
-              <h3>Aura Titan Minimalist</h3>
-              <p>Executive Rimless Japanese Titanium Frame (14g)</p>
-              <button class="btn-order-now" @click="$emit('open-order-modal')">
-                <span>Order Prescription</span>
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="hero-fullscreen-content">
+        <h1 class="hero-serif-title">{{ t('heroTitle') }}</h1>
+        <p class="hero-serif-sub">{{ t('heroSub') }}</p>
+        <button class="btn-shop-collection" @click="scrollToSection('catalog')">
+          {{ t('shopCollection') }}
+        </button>
       </div>
     </section>
 
@@ -129,8 +114,8 @@
     <section id="catalog" class="catalog-section">
       <div class="section-header">
         <div>
-          <span class="section-subtitle">EYEWEAR CATALOG</span>
-          <h2 class="section-title">Explore Featured Collections</h2>
+          <span class="section-subtitle">{{ t('catalogSubtitle') }}</span>
+          <h2 class="section-title">{{ t('catalogTitle') }}</h2>
         </div>
 
         <!-- System Store Filters -->
@@ -140,21 +125,32 @@
             :class="{ active: selectedCategory === 'ALL' }" 
             @click="selectedCategory = 'ALL'"
           >
-            All Eyewear ({{ frames.length }})
+            All Eyewear (All Systems) ({{ frames.length }})
           </button>
+
           <button 
-            class="pill-btn pill-a" 
-            :class="{ active: selectedCategory === 'A' }" 
-            @click="selectedCategory = 'A'"
+            v-for="storeName in availableStoreSystems" 
+            :key="storeName"
+            class="pill-btn" 
+            :class="{ 
+              active: selectedCategory === storeName, 
+              'pill-a': storeName === 'A', 
+              'pill-b': storeName === 'B' 
+            }" 
+            @click="selectedCategory = storeName"
           >
-            👑 System A Luxury ({{ systemAFramesCount }})
-          </button>
-          <button 
-            class="pill-btn pill-b" 
-            :class="{ active: selectedCategory === 'B' }" 
-            @click="selectedCategory = 'B'"
-          >
-            🛡️ System B Smart AR ({{ systemBFramesCount }})
+            <span v-if="storeName === 'A'" class="pill-content">
+              <Icon name="crown" size="14" color="#06b6d4" />
+              <span>System A Luxury ({{ getStoreFrameCount('A') }})</span>
+            </span>
+            <span v-else-if="storeName === 'B'" class="pill-content">
+              <Icon name="shield" size="14" color="#c084fc" />
+              <span>System B Smart AR ({{ getStoreFrameCount('B') }})</span>
+            </span>
+            <span v-else class="pill-content">
+              <Icon name="store" size="14" />
+              <span>System {{ storeName }} ({{ getStoreFrameCount(storeName) }})</span>
+            </span>
           </button>
         </div>
       </div>
@@ -176,7 +172,7 @@
           </div>
 
           <div class="product-img-box">
-            <img :src="frame.imageUrl" :alt="frame.name" class="p-img" />
+            <img :src="frame.imageUrl" :alt="frame.name" class="p-img" @error="handleImgError" />
             <div v-if="frame.smartTechEnabled" class="p-smart-badge">
               <Icon name="cpu" size="14" color="#a855f7" />
               <span>Smart AR</span>
@@ -197,10 +193,12 @@
             </div>
 
             <div class="product-card-footer">
-              <span class="p-rating">★ {{ frame.rating }} ({{ frame.salesCount }} sold)</span>
-              <button class="btn-buy-now" @click="$emit('open-order-modal')">
+              <div class="p-rating-row">
+                <span class="p-rating">★ {{ frame.rating || 4.9 }} ({{ frame.salesCount || 0 }} sold)</span>
+              </div>
+              <button class="btn-order-prescription" @click="$emit('open-order-modal')">
                 <Icon name="plus" size="16" />
-                <span>Order Prescription</span>
+                <span>{{ t('orderPrescription') }}</span>
               </button>
             </div>
           </div>
@@ -230,58 +228,135 @@
       <div class="stores-grid">
         <div class="glass-panel store-location-card card-a">
           <div class="s-card-top">
-            <span class="s-icon">👑</span>
-            <h3>System A Flagship Luxury Boutique</h3>
+            <Icon name="map-pin-circle" size="26" color="#06b6d4" />
+            <h3>BANBAN SKY BAR Flagship Optics</h3>
           </div>
-          <p class="s-address">1088 Visioncraft Boulevard, Fifth Avenue, NY</p>
+          <p class="s-address">11.5791972, 104.8706526 (BANBAN SKY BAR, Phnom Penh)</p>
           <div class="s-features-list">
             <span>• Bespoke Titanium & Wood Optics</span>
             <span>• On-Site Doctor Optometrist Exam</span>
             <span>• 1-on-1 Luxury Fitting Suite</span>
           </div>
-          <button class="btn-visit-store" @click="filterStore('A')">
-            <span>Explore System A Collection</span>
-          </button>
-        </div>
-
-        <div class="glass-panel store-location-card card-b">
-          <div class="s-card-top">
-            <span class="s-icon">🛡️</span>
-            <h3>System B Express & Smart Eyewear Hub</h3>
-          </div>
-          <p class="s-address">402 CyberPulse Tech Corridor, San Francisco, CA</p>
-          <div class="s-features-list">
-            <span>• CyberPulse AR Smart Audio Eyewear</span>
-            <span>• 1-Hour Rapid Prescription Edging</span>
-            <span>• BlueShield Computer Optics Test</span>
-          </div>
-          <button class="btn-visit-store store-b-btn" @click="filterStore('B')">
-            <span>Explore System B Collection</span>
+          <button class="btn-visit-store" @click="openGoogleMaps">
+            <Icon name="map-pin-circle" size="18" />
+            <span>Open Location in Google Maps</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="public-footer glass-panel">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <div class="logo-icon-box">
-            <Icon name="glasses" size="24" color="#06b6d4" />
-          </div>
-          <div>
-            <h3>VisionCraft & OptiCare</h3>
-            <p>© 2026 Enterprise Optics Systems. All rights reserved.</p>
+    <!-- Animated Public Footer Area -->
+    <footer class="new_footer_area bg_color glass-panel">
+      <div class="new_footer_top">
+        <div class="footer-container">
+          <div class="footer-grid">
+            <!-- Brand & Socials Column -->
+            <div class="footer-col brand-col">
+              <div class="company_widget">
+                <div class="brand-logo-footer">
+                  <div class="logo-icon-box">
+                    <Icon name="glasses" size="26" color="#06b6d4" />
+                  </div>
+                  <div>
+                    <h3 class="brand-name">VisionCraft <span class="brand-accent">& OptiCare</span></h3>
+                    <span class="brand-tagline">Bespoke Luxury & Smart AR Eyewear</span>
+                  </div>
+                </div>
+
+                <p class="company-desc">
+                  Welcome to <strong>VisionCraft & OptiCare</strong> — Precision optics, handcrafted Japanese Titanium, aerospace-grade Acetate, and CyberPulse Smart AR Audio frames.
+                </p>
+
+                <div class="feature-media">
+                  <h4 class="social-title">Social Channels:</h4>
+                  <ul class="social-list">
+                    <li>
+                      <a href="https://www.facebook.com/sana.sok.11092005" class="social-icon facebook" title="Facebook">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://www.instagram.com/nasakazi" class="social-icon instagram" title="Instagram" target="_blank" rel="noopener noreferrer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://t.me/SAKIAYUU" class="social-icon telegram" title="Telegram">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://github.com/sanaSOK" class="social-icon github" title="GitHub">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Links Column -->
+            <div class="footer-col">
+              <div class="f_widget about-widget">
+                <h3 class="f-title">Quick Links</h3>
+                <ul class="f_list">
+                  <li><a href="#hero" @click.prevent="scrollToSection('hero')">Home</a></li>
+                  <li><a href="#catalog" @click.prevent="scrollToSection('catalog')">Collections</a></li>
+                  <li><a href="#customizer" @click.prevent="scrollToSection('customizer')">Configurators</a></li>
+                  <li><a href="#stores" @click.prevent="scrollToSection('stores')">About</a></li>
+                  <li><a href="#" @click.prevent="openGoogleMaps">Contacts</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Systems & Hubs Column -->
+            <div class="footer-col">
+              <div class="f_widget about-widget">
+                <h3 class="f-title">Optics Systems</h3>
+                <ul class="f_list">
+                  <li><a href="#" @click.prevent="filterStore('A')">👑 System A Luxury Boutique</a></li>
+                  <li><a href="#" @click.prevent="filterStore('B')">🛡️ System B Smart AR Hub</a></li>
+                  <li><a href="#" @click.prevent="scrollToSection('customizer')">Virtual Frame Configurator</a></li>
+                  <li><a href="#" @click.prevent="openGoogleMaps">BANBAN SKY BAR Flagship</a></li>
+                  <li><a href="#" @click.prevent="$emit('open-login-modal')">🔐 Portal Sign In</a></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Contact Info Column -->
+            <div class="footer-col">
+              <div class="f_widget about-widget">
+                <h3 class="f-title">Contact & Location</h3>
+                <ul class="f_list contact-list">
+                  <li>
+                    <a href="tel:(+855)66737549"><Icon name="eye" size="16" color="#06b6d4" /> (+855) 66 737 549</a>
+                  </li>
+                  <li class="email-item">
+                    <a href="mailto:sanasokitc2023@gmail.com"><Icon name="check-circle" size="16" color="#06b6d4" /> sanasokitc2023@gmail.com</a>
+                  </li>
+                  <li>
+                    <a href="#" @click.prevent="openGoogleMaps">
+                      <Icon name="map-pin-circle" size="18" color="#06b6d4" />
+                      <span>BANBAN SKY BAR, Phnom Penh, Cambodia</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="footer-links">
-          <button class="footer-link" @click="scrollToSection('catalog')">Catalog</button>
-          <button class="footer-link" @click="scrollToSection('customizer')">Virtual Configurator</button>
-          <button class="footer-link" @click="scrollToSection('stores')">Store Locations</button>
-          <button class="footer-link admin-link" @click="$emit('open-login-modal')">
-            🔐 Admin Portal Sign In
-          </button>
+        <!-- Animation Background (City Skyline, Volks Car, Cyclist) -->
+        <div class="footer_bg">
+          <div class="footer_bg_one"></div>
+          <div class="footer_bg_two"></div>
+        </div>
+      </div>
+
+      <!-- Footer Bottom Copyright Bar -->
+      <div class="footer_bottom">
+        <div class="footer-container">
+          <p>© Copyright 2026 by VisionCraft & OptiCare. All rights reserved.</p>
         </div>
       </div>
     </footer>
@@ -289,7 +364,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useGlassesSystem } from '../composables/useGlassesSystem';
 import { useRouter } from '../router';
 import Icon from '../components/common/Icon.vue';
@@ -301,23 +376,73 @@ const {
   frames, 
   theme, 
   toggleTheme, 
+  currentLang,
+  t,
   currentUser, 
   fetchBackendData, 
   showToast 
 } = useGlassesSystem();
 const { navigateTo } = useRouter();
 
-const selectedCategory = ref<'ALL' | 'A' | 'B'>('ALL');
+const GOOGLE_MAPS_URL = 'https://www.google.com/maps/place/BANBAN+SKY+BAR/@11.579594,104.8630242,15.64z/data=!4m6!3m5!1s0x31095160c3bb4f6d:0x4beab592de157823!8m2!3d11.5791972!4d104.8706526!16s%2Fg%2F11swpvls7p?entry=ttu&g_ep=EgoyMDI2MDgwNS4xIKXMDSoASAFQAw%3D%3D';
 
-const systemAFramesCount = computed(() => frames.value.filter(f => f.store === 'A').length);
-const systemBFramesCount = computed(() => frames.value.filter(f => f.store === 'B').length);
+const openGoogleMaps = () => {
+  window.open(GOOGLE_MAPS_URL, '_blank', 'noopener,noreferrer');
+};
+
+const selectedCategory = ref<string>('ALL');
+
+// --- Background Glasses Carousel (4 Images with 2s Auto Transition Left to Right) ---
+const heroBgImages = [
+  'https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=1920&q=80',
+  'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1920&q=80'
+];
+
+const currentBgIndex = ref(0);
+let bgTimer: ReturnType<typeof setInterval> | null = null;
+
+const startBgTimer = () => {
+  if (bgTimer) clearInterval(bgTimer);
+  bgTimer = setInterval(() => {
+    currentBgIndex.value = (currentBgIndex.value + 1) % heroBgImages.length;
+  }, 2000);
+};
+
+const handleImgError = (event: Event) => {
+  const img = event.target as HTMLImageElement;
+  if (img) {
+    img.src = 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80';
+  }
+};
+
+onMounted(() => {
+  startBgTimer();
+});
+
+onUnmounted(() => {
+  if (bgTimer) clearInterval(bgTimer);
+});
+
+const availableStoreSystems = computed(() => {
+  const storesSet = new Set<string>();
+  frames.value.forEach(f => {
+    if (f.store) storesSet.add(f.store);
+  });
+  return Array.from(storesSet);
+});
+
+const getStoreFrameCount = (storeName: string) => {
+  return frames.value.filter(f => f.store === storeName).length;
+};
 
 const displayFrames = computed(() => {
   if (selectedCategory.value === 'ALL') return frames.value;
   return frames.value.filter(f => f.store === selectedCategory.value);
 });
 
-const filterStore = (store: 'A' | 'B') => {
+const filterStore = (store: string) => {
   selectedCategory.value = store;
   scrollToSection('catalog');
 };
@@ -409,12 +534,15 @@ const goToAdminPortal = () => {
 }
 
 .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   font-size: 0.88rem;
   font-weight: 700;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: 99px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -464,6 +592,34 @@ const goToAdminPortal = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.single-flag-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-highlight);
+    transform: translateY(-1px);
+  }
+}
+
+.flag-single-img {
+  width: 24px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 .btn-login-header {
@@ -541,14 +697,127 @@ const goToAdminPortal = () => {
 }
 
 .hero-section {
-  padding: 32px 0;
+  padding: 0;
 }
 
-.hero-content {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 40px;
+.hero-fullscreen {
+  position: relative;
+  min-height: 82vh;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  padding: 60px 24px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  background: #0d1321;
+}
+
+.hero-bg-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero-bg-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: translateX(-100%) scale(1.05);
+  transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1), opacity 1.2s ease-in-out;
+}
+
+.hero-bg-slide.active {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  z-index: 2;
+}
+
+.hero-bg-dots {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+}
+
+.dot-btn {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dot-btn.active {
+  background: #ffffff;
+  width: 32px;
+  border-radius: 99px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+.hero-fullscreen-content {
+  position: relative;
+  z-index: 5;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-serif-title {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: 3.6rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+}
+
+.hero-serif-sub {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+  max-width: 620px;
+  line-height: 1.6;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+.btn-shop-collection {
+  margin-top: 14px;
+  padding: 16px 40px;
+  border-radius: 99px;
+  background: #ffffff;
+  color: #0d1321;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transition: all 0.25s ease;
+}
+
+.btn-shop-collection:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 12px 36px rgba(255, 255, 255, 0.35);
+  background: #f8fafc;
 }
 
 .hero-text-col {
@@ -755,6 +1024,13 @@ const goToAdminPortal = () => {
 .store-filter-pills {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .pill-btn {
@@ -780,6 +1056,7 @@ const goToAdminPortal = () => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
+  align-items: stretch;
 }
 
 .product-card {
@@ -788,6 +1065,7 @@ const goToAdminPortal = () => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  height: 100%;
   transition: all 0.3s ease;
 
   &:hover {
@@ -802,29 +1080,30 @@ const goToAdminPortal = () => {
 }
 
 .p-store-tag {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   padding: 3px 8px;
   border-radius: 6px;
 }
+
 .p-a { background: rgba(6, 182, 212, 0.15); color: #06b6d4; }
 .p-b { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
 
 .p-stock-tag {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 6px;
 }
-.s-ok { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-.s-low { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+.s-ok { color: #10b981; }
+.s-low { color: #ef4444; }
 
 .product-img-box {
   position: relative;
   width: 100%;
-  height: 160px;
+  height: 180px;
   border-radius: var(--radius-md);
   overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .p-img {
@@ -838,8 +1117,10 @@ const goToAdminPortal = () => {
   bottom: 8px;
   right: 8px;
   background: rgba(13, 19, 33, 0.85);
+  backdrop-filter: blur(8px);
   padding: 4px 8px;
   border-radius: 6px;
+  border: 1px solid rgba(168, 85, 247, 0.4);
   font-size: 0.7rem;
   color: #c084fc;
   display: flex;
@@ -852,105 +1133,153 @@ const goToAdminPortal = () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
 }
 
 .p-title-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  min-height: 48px;
+  gap: 8px;
 }
 
-.p-name { font-size: 1rem; font-weight: 800; }
-.p-price { font-size: 1.1rem; font-weight: 900; color: #06b6d4; }
-.p-code { font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono); }
+.p-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.p-price {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #06b6d4;
+  font-family: var(--font-mono);
+}
+
+.p-code {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
 
 .p-specs-tags {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
+  min-height: 26px;
+  align-items: center;
 }
 
 .spec-chip {
   font-size: 0.7rem;
-  padding: 2px 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
 }
 
 .product-card-footer {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 8px;
-  padding-top: 10px;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
   border-top: 1px solid var(--border-color);
 }
 
-.p-rating { font-size: 0.78rem; font-weight: 700; color: #fbbf24; }
-
-.btn-buy-now {
+.p-rating-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: var(--system-a-gradient);
-  border: none;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 800;
-  cursor: pointer;
+  justify-content: space-between;
 }
 
-.customizer-section {
-  margin: 32px 0;
+.p-rating {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.btn-order-prescription {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+  border: none;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+  transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.btn-order-prescription:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.55);
+  background: linear-gradient(135deg, #0891b2 0%, #059669 100%);
+}
+
+.btn-order-prescription:active {
+  transform: translateY(0);
+}
+
+.customizer-section, .stores-section {
+  padding: 20px 0;
 }
 
 .customizer-container {
-  padding: 32px;
-  border-radius: var(--radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.customizer-intro {
-  text-align: center;
-  max-width: 600px;
-  margin: 0 auto;
-
-  h2 { font-size: 1.8rem; font-weight: 900; margin-top: 4px; }
-  p { font-size: 0.9rem; color: var(--text-muted); margin-top: 6px; }
-}
-
-.stores-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-
-.store-location-card {
   padding: 28px;
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
-.card-a { border-color: rgba(6, 182, 212, 0.3); }
-.card-b { border-color: rgba(168, 85, 247, 0.3); }
+.customizer-intro {
+  h2 { font-size: 1.8rem; font-weight: 900; }
+  p { font-size: 0.9rem; color: var(--text-muted); }
+}
+
+.stores-grid {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.store-location-card {
+  width: 100%;
+  max-width: 680px;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-a { border-left: 4px solid var(--system-a-color); }
+.card-b { border-left: 4px solid var(--system-b-color); }
 
 .s-card-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 
+  .s-icon { font-size: 1.5rem; }
   h3 { font-size: 1.15rem; font-weight: 800; }
 }
 
-.s-icon { font-size: 1.3rem; }
-
-.s-address { font-size: 0.88rem; color: var(--text-muted); }
+.s-address {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
 
 .s-features-list {
   display: flex;
@@ -961,64 +1290,214 @@ const goToAdminPortal = () => {
 }
 
 .btn-visit-store {
-  padding: 10px 16px;
+  padding: 12px;
   border-radius: var(--radius-md);
-  background: rgba(6, 182, 212, 0.15);
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  color: #06b6d4;
+  background: var(--system-a-gradient);
+  border: none;
+  color: #fff;
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   cursor: pointer;
   margin-top: 8px;
-
-  &.store-b-btn {
-    background: rgba(168, 85, 247, 0.15);
-    border-color: rgba(168, 85, 247, 0.4);
-    color: #c084fc;
-  }
-}
-
-.public-footer {
-  padding: 24px 32px;
-  border-radius: var(--radius-lg);
-}
-
-.footer-inner {
-  display: flex;
-  justify-content: space-between;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-.footer-brand {
+.store-b-btn {
+  background: var(--system-b-gradient);
+}
+
+/* --- Animated Public Footer Area --- */
+.new_footer_area {
+  margin-top: 48px;
+  background: #0d1321;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.new_footer_top {
+  padding: 50px 30px 225px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.footer-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1fr 1.1fr;
+  gap: 32px;
+}
+
+.brand-logo-footer {
   display: flex;
   align-items: center;
   gap: 12px;
-
-  h3 { font-size: 1rem; font-weight: 800; }
-  p { font-size: 0.75rem; color: var(--text-dim); }
+  margin-bottom: 16px;
 }
 
-.footer-links {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.footer-link {
-  background: transparent;
-  border: none;
+.company-desc {
+  font-size: 0.9rem;
   color: var(--text-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
 
-  &:hover { color: #fff; }
-  &.admin-link { color: #06b6d4; }
+.social-title {
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.social-list {
+  display: flex;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.social-icon:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+}
+
+.social-icon.facebook:hover  { background: #3b5998; border-color: #3b5998; }
+.social-icon.instagram:hover { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); border-color: #e6683c; }
+.social-icon.telegram:hover  { background: #0088cc; border-color: #0088cc; }
+.social-icon.github:hover    { background: #333333; border-color: #333333; }
+
+.f-title {
+  margin-top: 10px;
+  margin-bottom: 20px;
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.f-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 36px;
+  height: 3px;
+  background: #06b6d4;
+  border-radius: 5px;
+}
+
+.f_list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.f_list li a {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.f_list li a:hover {
+  color: #06b6d4;
+  transform: translateX(4px);
+}
+
+.footer_bottom {
+  border-top: 1px solid var(--border-color);
+  padding: 18px 0;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.footer_bottom p {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+/* --- Animations (City Skyline, Volks Car, Cyclist) --- */
+.new_footer_top .footer_bg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background: url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEigB8iI5tb8WSVBuVUGc9UjjB8O0708X7Fdic_4O1LT4CmLHoiwhanLXiRhe82yw0R7LgACQ2IhZaTY0hhmGi0gYp_Ynb49CVzfmXtYHUVKgXXpWvJ_oYT8cB4vzsnJLe3iCwuzj-w6PeYq_JaHmy_CoGoa6nw0FBo-2xLdOPvsLTh_fmYH2xhkaZ-OGQ/s16000/footer_bg.png") no-repeat scroll center 0;
+  width: 100%;
+  height: 266px;
+  pointer-events: none;
+}
+
+.new_footer_top .footer_bg .footer_bg_one {
+  background: url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEia0PYPxwT5ifToyP3SNZeQWfJEWrUENYA5IXM6sN5vLwAKvaJS1pQVu8mOFFUa_ET4JuHNTFAxKURFerJYHDUWXLXl1vDofYXuij45JZelYOjEFoCOn7E6Vxu0fwV7ACPzArcno1rYuVxGB7JY6G7__e4_KZW4lTYIaHSLVaVLzklZBLZnQw047oq5-Q/s16000/volks.gif") no-repeat center center;
+  width: 330px;
+  height: 105px;
+  background-size: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 30%;
+  animation: myfirst 19s linear infinite;
+}
+
+.new_footer_top .footer_bg .footer_bg_two {
+  background: url("https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhyLGwEUVwPK6Vi8xXMymsc-ZXVwLWyXhogZxbcXQYSY55REw_0D4VTQnsVzCrL7nsyjd0P7RVOI5NKJbQ75koZIalD8mqbMquP20fL3DxsWngKkOLOzoOf9sMuxlbyfkIBTsDw5WFUj-YJiI50yzgVjF8cZPHhEjkOP_PRTQXDHEq8AyWpBiJdN9SfQA/s16000/cyclist.gif") no-repeat center center;
+  width: 88px;
+  height: 100px;
+  background-size: 100%;
+  bottom: 0;
+  left: 38%;
+  position: absolute;
+  animation: myfirst 25s linear infinite;
+}
+
+@keyframes myfirst {
+  0%   { left: -25%; }
+  100% { left: 100%; }
 }
 
 @media (max-width: 1024px) {
   .hero-content { grid-template-columns: 1fr; }
   .stores-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .public-header { padding: 12px 16px; }
   .public-nav { display: none; }
+  .hero-title { font-size: 2.2rem; }
+  .section-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+
+@media (max-width: 640px) {
+  .footer-grid { grid-template-columns: 1fr; }
+  .new_footer_top { padding-bottom: 180px; }
 }
 </style>

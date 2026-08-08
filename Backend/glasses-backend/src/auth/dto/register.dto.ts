@@ -15,6 +15,6 @@ export class RegisterDto {
   role: 'super-admin' | 'admin';
 
   @IsOptional()
-  @IsEnum(['A', 'B', 'ALL'])
-  store?: 'A' | 'B' | 'ALL';
+  @IsString()
+  store?: string;
 }

@@ -20,6 +20,20 @@ export const authApi = {
     });
   },
 
+  loginAdmin(payload: LoginPayload): Promise<LoginResponse> {
+    return apiRequest<LoginResponse>('/auth/admin/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  loginSuperAdmin(payload: LoginPayload): Promise<LoginResponse> {
+    return apiRequest<LoginResponse>('/auth/super-admin/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   getUsers(): Promise<User[]> {
     return apiRequest<User[]>('/auth/users');
   },

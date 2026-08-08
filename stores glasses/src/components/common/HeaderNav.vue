@@ -54,6 +54,26 @@
         <span>Sign In</span>
       </button>
 
+      <!-- Single Active Flag Toggle Button (Clicking toggles language and switches active flag) -->
+      <button 
+        class="single-flag-btn" 
+        @click="currentLang = currentLang === 'km' ? 'en' : 'km'"
+        :title="currentLang === 'km' ? 'ភាសាខ្មែរ (ចុចដើម្បីប្តូរទៅ English)' : 'English (Click to switch to ភាសាខ្មែរ)'"
+      >
+        <img 
+          v-if="currentLang === 'km'" 
+          src="https://upload.wikimedia.org/wikipedia/commons/8/83/Flag_of_Cambodia.svg" 
+          alt="Khmer Flag" 
+          class="flag-single-img" 
+        />
+        <img 
+          v-else 
+          src="https://upload.wikimedia.org/wikipedia/en/a/ae/Flag_of_the_United_Kingdom.svg" 
+          alt="English Flag" 
+          class="flag-single-img" 
+        />
+      </button>
+
       <!-- Theme Switcher -->
       <button class="theme-toggle-btn" @click="toggleTheme" :title="`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`">
         <Icon :name="theme === 'dark' ? 'sun' : 'moon'" size="20" />
@@ -76,6 +96,8 @@ const {
   currentUser,
   theme, 
   toggleTheme, 
+  currentLang,
+  t,
   toggleMobileSidebar,
   fetchBackendData,
   showToast 
@@ -225,6 +247,34 @@ const navThemeClass = computed(() => {
   border-radius: 50%;
   background: #10b981;
   box-shadow: 0 0 8px #10b981;
+}
+
+.single-flag-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-highlight);
+    transform: translateY(-1px);
+  }
+}
+
+.flag-single-img {
+  width: 24px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 .theme-toggle-btn {

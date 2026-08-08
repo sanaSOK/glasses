@@ -17,8 +17,8 @@ export class UserEntity {
   @Column({ type: 'varchar', length: 20 })
   role: 'super-admin' | 'admin';
 
-  @Column({ type: 'varchar', length: 10, default: 'ALL' })
-  store: 'A' | 'B' | 'ALL';
+  @Column({ type: 'varchar', length: 100, default: 'ALL' })
+  store: string;
 
   @Column({ default: true })
   isActive: boolean;
