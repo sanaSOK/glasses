@@ -7,8 +7,12 @@ import { FramesService } from '../frames/frames.service';
 
 export interface CrossStoreTransfer {
   id: string;
-  frameId: string;
-  frameName: string;
+  itemType?: string;
+  itemName?: string;
+  frameId?: string;
+  frameName?: string;
+  lensId?: string;
+  lensName?: string;
   fromStore: 'A' | 'B';
   toStore: 'A' | 'B';
   quantity: number;
@@ -22,6 +26,8 @@ export class TransfersService implements OnModuleInit {
   private fallbackTransfers: CrossStoreTransfer[] = [
     {
       id: 'tr-01',
+      itemType: 'frame',
+      itemName: 'Aura Titan Minimalist',
       frameId: 'frame-a1',
       frameName: 'Aura Titan Minimalist',
       fromStore: 'A',
@@ -33,6 +39,8 @@ export class TransfersService implements OnModuleInit {
     },
     {
       id: 'tr-02',
+      itemType: 'frame',
+      itemName: 'BlueShield Cyber Shield',
       frameId: 'frame-b3',
       frameName: 'BlueShield Cyber Shield',
       fromStore: 'B',
@@ -73,15 +81,29 @@ export class TransfersService implements OnModuleInit {
   }
 
   async create(dto: CreateTransferDto): Promise<CrossStoreTransfer> {
-    const frame = await this.framesService.findOne(dto.frameId);
-    
-    // Deduct stock from target frame
-    await this.framesService.updateStock(dto.frameId, frame.stock - dto.quantity);
+    let frameName = dto.frameName || '';
+    if (dto.frameId) {
+      try {
+        const frame = await this.framesService.findOne(dto.frameId);
+        if (frame) {
+          frameName = frame.name;
+          await this.framesService.updateStock(dto.frameId, frame.stock - dto.quantity);
+        }
+      } catch (e) {
+        console.log('Frame stock update optional');
+      }
+    }
+
+    const itemName = dto.itemName || frameName || dto.lensName || 'Transfer Item';
 
     const newTransfer: CrossStoreTransfer = {
       id: `tr-${Date.now()}`,
-      frameId: dto.frameId,
-      frameName: frame.name,
+      itemType: dto.itemType || 'frame',
+      itemName,
+      frameId: dto.frameId || '',
+      frameName,
+      lensId: dto.lensId || '',
+      lensName: dto.lensName || '',
       fromStore: dto.fromStore,
       toStore: dto.toStore,
       quantity: dto.quantity,

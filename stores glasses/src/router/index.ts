@@ -1,15 +1,37 @@
 import { ref, computed } from 'vue';
 
-// Simple, robust client-side history router for Vue 3 supporting Role Portals
-const currentPath = ref(window.location.pathname);
+// Read initial route path from browser location or saved localStorage
+const getInitialPath = (): string => {
+  if (typeof window === 'undefined') return '/super-admin';
+  const urlPath = window.location.pathname;
+  if (urlPath && urlPath !== '/') {
+    localStorage.setItem('glasses_current_path', urlPath);
+    return urlPath;
+  }
+  const stored = localStorage.getItem('glasses_current_path');
+  return stored || '/super-admin';
+};
 
-window.addEventListener('popstate', () => {
-  currentPath.value = window.location.pathname;
-});
+const currentPath = ref(getInitialPath());
+
+if (typeof window !== 'undefined') {
+  // Sync URL bar on load if staying on stored portal path
+  if (window.location.pathname === '/' && currentPath.value && currentPath.value !== '/') {
+    window.history.replaceState({}, '', currentPath.value);
+  }
+
+  window.addEventListener('popstate', () => {
+    currentPath.value = window.location.pathname;
+    localStorage.setItem('glasses_current_path', window.location.pathname);
+  });
+}
 
 export function useRouter() {
   const navigateTo = (path: string) => {
-    window.history.pushState({}, '', path);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', path);
+      localStorage.setItem('glasses_current_path', path);
+    }
     currentPath.value = path;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -33,7 +55,6 @@ export function useRouter() {
   );
 
   const isPublicWebsite = computed(() => 
-    currentPath.value === '/' || 
     currentPath.value === '/store' || 
     currentPath.value === '/public'
   );

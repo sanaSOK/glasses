@@ -9,7 +9,7 @@
           </div>
           <div>
             <h3>Cross-Store Stock Transfer</h3>
-            <p>Move frame inventory between System A and System B</p>
+            <p>Move inventory between System A and System B</p>
           </div>
         </div>
         <button class="close-btn" @click="$emit('close')">
@@ -36,9 +36,46 @@
           </div>
         </div>
 
-        <!-- Frame Selection -->
+        <!-- Transfer Category Selection (Frame, Lenses, Glasses) -->
         <div class="form-group">
-          <label class="form-label">Select Frame to Transfer</label>
+          <label class="form-label">Transfer Item Option</label>
+          <div class="option-tabs">
+            <button 
+              type="button" 
+              class="option-tab-btn" 
+              :class="{ active: itemType === 'frame' }"
+              @click="itemType = 'frame'"
+            >
+              <span>Glasses Frame</span>
+            </button>
+            <button 
+              type="button" 
+              class="option-tab-btn" 
+              :class="{ active: itemType === 'lens' }"
+              @click="itemType = 'lens'"
+            >
+              <span>Glasses Lenses</span>
+            </button>
+            <button 
+              type="button" 
+              class="option-tab-btn" 
+              :class="{ active: itemType === 'glasses' }"
+              @click="itemType = 'glasses'"
+            >
+              <span>Glasses</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Formula Banner for Combined Glasses -->
+        <div v-if="itemType === 'glasses'" class="formula-banner">
+          <Icon name="layers" size="16" color="#38bdf8" />
+          <span>Formula: <strong>Glasses Frame</strong> + <strong>Glasses Lenses</strong> = <strong>Glasses</strong></span>
+        </div>
+
+        <!-- Frame Selection (Shown for Frame & Glasses) -->
+        <div v-if="itemType === 'frame' || itemType === 'glasses'" class="form-group">
+          <label class="form-label">Select Glasses Frame</label>
           <select v-model="selectedFrameId" class="form-select" required>
             <option value="" disabled>-- Select frame model --</option>
             <option 
@@ -46,7 +83,22 @@
               :key="frame.id" 
               :value="frame.id"
             >
-              {{ frame.name }} ({{ frame.code }}) — Available Stock: {{ frame.stock }} units
+              {{ frame.name }} ({{ frame.code }}) — Available: {{ frame.stock }} units
+            </option>
+          </select>
+        </div>
+
+        <!-- Lens Selection (Shown for Lenses & Glasses) -->
+        <div v-if="itemType === 'lens' || itemType === 'glasses'" class="form-group">
+          <label class="form-label">Select Glasses Lenses</label>
+          <select v-model="selectedLensId" class="form-select" required>
+            <option value="" disabled>-- Select lens type --</option>
+            <option 
+              v-for="lens in sourceLenses" 
+              :key="lens.id" 
+              :value="lens.id"
+            >
+              {{ lens.name }} (Index {{ lens.index }}) — Available: {{ lens.stock }} units
             </option>
           </select>
         </div>
@@ -62,7 +114,7 @@
             class="form-input" 
             required 
           />
-          <span v-if="selectedFrame" class="input-hint">
+          <span v-if="maxAvailableStock > 0" class="input-hint">
             Max transferable from System {{ fromStore }}: {{ maxAvailableStock }} units
           </span>
         </div>
@@ -70,7 +122,7 @@
         <!-- Actions -->
         <div class="modal-footer">
           <button type="button" class="btn-secondary" @click="$emit('close')">Cancel</button>
-          <button type="submit" class="btn-primary" :disabled="!selectedFrameId || quantity < 1">
+          <button type="submit" class="btn-primary" :disabled="!isFormValid || quantity < 1">
             <Icon name="arrow-left-right" size="16" />
             <span>Confirm Transfer</span>
           </button>
@@ -83,7 +135,15 @@
         <div class="history-list">
           <div v-for="t in transfers" :key="t.id" class="history-item">
             <div class="history-main">
-              <span class="h-frame">{{ t.frameName }}</span>
+              <div class="item-title-row">
+                <span 
+                  class="type-tag"
+                  :class="t.itemType === 'glasses' ? 'tag-glasses' : t.itemType === 'lens' ? 'tag-lens' : 'tag-frame'"
+                >
+                  {{ t.itemType === 'glasses' ? '🕶️ Glasses' : t.itemType === 'lens' ? '🔍 Lenses' : '👓 Frame' }}
+                </span>
+                <span class="h-frame">{{ t.itemName || t.frameName || 'Glasses Item' }}</span>
+              </div>
               <span class="h-direction">
                 System {{ t.fromStore }} &rarr; System {{ t.toStore }}
               </span>
@@ -103,6 +163,7 @@
 import { ref, computed, watch } from 'vue';
 import { useGlassesSystem } from '../../composables/useGlassesSystem';
 import type { FrameItem } from '../../types/frame';
+import type { TransferItemType } from '../../types/transfer';
 import Icon from '../common/Icon.vue';
 
 const props = defineProps<{
@@ -112,11 +173,13 @@ const props = defineProps<{
 
 const emit = defineEmits(['close']);
 
-const { frames, transfers, performStockTransfer } = useGlassesSystem();
+const { frames, lenses, transfers, performStockTransfer } = useGlassesSystem();
 
 const fromStore = ref<'A' | 'B'>('A');
 const toStore = ref<'A' | 'B'>('B');
+const itemType = ref<TransferItemType>('frame');
 const selectedFrameId = ref('');
+const selectedLensId = ref('');
 const quantity = ref(1);
 
 // Sync preselected frame if passed
@@ -124,6 +187,7 @@ watch(() => props.preselectedFrame, (frame) => {
   if (frame) {
     fromStore.value = frame.store;
     toStore.value = frame.store === 'A' ? 'B' : 'A';
+    itemType.value = 'frame';
     selectedFrameId.value = frame.id;
   }
 }, { immediate: true });
@@ -132,12 +196,38 @@ const sourceFrames = computed(() => {
   return frames.value.filter(f => f.store === fromStore.value);
 });
 
+const sourceLenses = computed(() => {
+  return lenses.value.filter(l => l.store === fromStore.value);
+});
+
 const selectedFrame = computed(() => {
   return frames.value.find(f => f.id === selectedFrameId.value);
 });
 
+const selectedLens = computed(() => {
+  return lenses.value.find(l => l.id === selectedLensId.value);
+});
+
 const maxAvailableStock = computed(() => {
-  return selectedFrame.value ? selectedFrame.value.stock : 0;
+  if (itemType.value === 'frame') {
+    return selectedFrame.value ? selectedFrame.value.stock : 0;
+  } else if (itemType.value === 'lens') {
+    return selectedLens.value ? selectedLens.value.stock : 0;
+  } else {
+    const fStock = selectedFrame.value ? selectedFrame.value.stock : 0;
+    const lStock = selectedLens.value ? selectedLens.value.stock : 0;
+    return Math.min(fStock, lStock);
+  }
+});
+
+const isFormValid = computed(() => {
+  if (itemType.value === 'frame') {
+    return !!selectedFrameId.value;
+  } else if (itemType.value === 'lens') {
+    return !!selectedLensId.value;
+  } else {
+    return !!selectedFrameId.value && !!selectedLensId.value;
+  }
 });
 
 const swapStores = () => {
@@ -145,11 +235,19 @@ const swapStores = () => {
   fromStore.value = toStore.value;
   toStore.value = temp;
   selectedFrameId.value = '';
+  selectedLensId.value = '';
 };
 
 const handleSubmit = () => {
-  if (!selectedFrameId.value || quantity.value < 1) return;
-  performStockTransfer(selectedFrameId.value, fromStore.value, toStore.value, quantity.value);
+  if (!isFormValid.value || quantity.value < 1) return;
+  performStockTransfer(
+    itemType.value,
+    selectedFrameId.value || null,
+    selectedLensId.value || null,
+    fromStore.value,
+    toStore.value,
+    quantity.value
+  );
   emit('close');
 };
 </script>
@@ -169,11 +267,11 @@ const handleSubmit = () => {
 
 .modal-card {
   width: 100%;
-  max-width: 540px;
+  max-width: 580px;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .modal-header {
@@ -215,7 +313,7 @@ const handleSubmit = () => {
 .modal-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .direction-banner {
@@ -292,6 +390,56 @@ const handleSubmit = () => {
   color: var(--text-muted);
 }
 
+.option-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.option-tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: rgba(6, 182, 212, 0.5);
+    color: var(--text-main);
+  }
+
+  &.active {
+    background: rgba(6, 182, 212, 0.15);
+    border-color: #06b6d4;
+    color: #38bdf8;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+  }
+}
+
+.tab-icon {
+  font-size: 1rem;
+}
+
+.formula-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px dashed rgba(56, 189, 248, 0.4);
+  border-radius: var(--radius-md);
+  font-size: 0.78rem;
+  color: var(--text-main);
+}
+
 .form-select, .form-input {
   background: var(--bg-input);
   border: 1px solid var(--border-color);
@@ -321,7 +469,7 @@ const handleSubmit = () => {
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .transfer-history-box {
@@ -340,7 +488,7 @@ const handleSubmit = () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 120px;
+  max-height: 130px;
   overflow-y: auto;
 }
 
@@ -357,6 +505,39 @@ const handleSubmit = () => {
 .history-main {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+}
+
+.item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.type-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.tag-frame {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.tag-lens {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.tag-glasses {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .h-frame {

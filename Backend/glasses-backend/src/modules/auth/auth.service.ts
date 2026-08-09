@@ -115,6 +115,52 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  async updateProfile(email: string, dto: { name?: string; title?: string; phone?: string; avatarPhoto?: string; password?: string }) {
+    let user: UserEntity | null = null;
+    try {
+      user = await this.userRepository.findOne({ where: { email: email.toLowerCase() } });
+    } catch (e) {
+      user = this.fallbackUsers.find(u => u.email.toLowerCase() === email.toLowerCase()) || null;
+    }
+
+    if (!user) {
+      throw new BadRequestException('User profile not found');
+    }
+
+    if (dto.name !== undefined) user.name = dto.name;
+    if (dto.title !== undefined) user.title = dto.title;
+    if (dto.phone !== undefined) user.phone = dto.phone;
+    if (dto.avatarPhoto !== undefined) user.avatarPhoto = dto.avatarPhoto;
+    if (dto.password) user.passwordHash = dto.password;
+
+    try {
+      await this.userRepository.save(user);
+    } catch (e) {}
+
+    const fbUser = this.fallbackUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+    if (fbUser) {
+      if (dto.name !== undefined) fbUser.name = dto.name;
+      if (dto.title !== undefined) fbUser.title = dto.title;
+      if (dto.phone !== undefined) fbUser.phone = dto.phone;
+      if (dto.avatarPhoto !== undefined) fbUser.avatarPhoto = dto.avatarPhoto;
+      if (dto.password) fbUser.passwordHash = dto.password;
+    }
+
+    return {
+      message: 'Profile updated in database successfully',
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        store: user.store,
+        avatarPhoto: user.avatarPhoto,
+        title: user.title,
+        phone: user.phone,
+      },
+    };
+  }
+
   /**
    * =========================================================================
    * FETCH ALL ADMIN USERS FROM DATABASE (MySQL / PostgreSQL)
@@ -125,7 +171,7 @@ export class AuthService implements OnModuleInit {
   async findAll() {
     try {
       // Query all admin user records directly from database table 'users'
-      const dbUsers = await this.userRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive'] });
+      const dbUsers = await this.userRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive', 'avatarPhoto', 'title', 'phone'] });
       if (dbUsers && dbUsers.length > 0) {
         return dbUsers;
       }

@@ -1,13 +1,16 @@
 import { ref, computed, watch, onMounted } from 'vue';
-import type { 
-  SystemStore, 
-  FrameItem, 
-  PrescriptionOrder, 
-  StoreMetrics, 
-  CrossStoreTransfer, 
+import type {
+  SystemStore,
+  FrameItem,
+  LensItem,
+  PrescriptionOrder,
+  StoreMetrics,
+  CrossStoreTransfer,
+  TransferItemType,
   ToastMessage,
   OrderStage
 } from '../types/glasses';
+
 
 // Theme state
 const theme = ref<'dark' | 'light'>('dark');
@@ -33,6 +36,10 @@ const translations = {
     storeTitle: 'Flagship Stores & Service Hubs',
     interactiveCustomizer: 'INTERACTIVE CUSTOMIZER',
     virtualConfigurator: 'Virtual Frame Configurator',
+    glassesFrame: 'Glasses Frame',
+    glassesLenses: 'Glasses Lenses',
+    glasses: 'Glasses',
+    formulaText: 'Glasses Frame + Glasses Lenses = Glasses',
   },
   km: {
     home: 'ទំព័រដើម',
@@ -51,6 +58,10 @@ const translations = {
     storeTitle: 'ហាងធំ និងមជ្ឈមណ្ឌលសេវាកម្ម',
     interactiveCustomizer: 'ឧបករណ៍កំណត់រចនាសម្ព័ន្ធ',
     virtualConfigurator: 'កំណត់រចនាវ៉ែនតានិម្មិត',
+    glassesFrame: 'ដងវ៉ែនតា',
+    glassesLenses: 'កញ្ចក់វ៉ែនតា',
+    glasses: 'វ៉ែនតា',
+    formulaText: 'ដងវ៉ែនតា + កញ្ចក់វ៉ែនតា = វ៉ែនតា',
   }
 };
 
@@ -60,10 +71,10 @@ const t = (key: keyof typeof translations.en) => {
 
 // Detect initial path to lock store scope (/super-admin -> 'A', /admin -> 'B')
 const initialPath = typeof window !== 'undefined' ? window.location.pathname : '/';
-const initialStore: SystemStore = (initialPath === '/super-admin' || initialPath === '/systemA' || initialPath === '/system-a') 
-  ? 'A' 
-  : (initialPath === '/admin' || initialPath === '/systemB' || initialPath === '/system-b') 
-    ? 'B' 
+const initialStore: SystemStore = (initialPath === '/super-admin' || initialPath === '/systemA' || initialPath === '/system-a')
+  ? 'A'
+  : (initialPath === '/admin' || initialPath === '/systemB' || initialPath === '/system-b')
+    ? 'B'
     : 'ALL';
 
 // Selected Active Store: 'A' (Luxury), 'B' (Express/Smart), or 'ALL' (Combined Overview)
@@ -85,6 +96,41 @@ const currentUser = ref<AuthUser | null>({
   role: 'super-admin',
   store: 'ALL'
 });
+
+const superAdminPhoto = ref<string>(typeof window !== 'undefined' ? (localStorage.getItem('glasses_super_photo') || '') : '');
+const storeAdminPhoto = ref<string>(typeof window !== 'undefined' ? (localStorage.getItem('glasses_admin_photo') || '') : '');
+
+const userPhoto = computed(() => {
+  if (currentUser.value?.role === 'super-admin' || userRole.value === 'super-admin') {
+    return superAdminPhoto.value;
+  }
+  return storeAdminPhoto.value;
+});
+
+export const syncProfileToBackend = (email: string, avatarPhoto: string) => {
+  return fetch(`${API_BASE_URL}/auth/profile`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, avatarPhoto }),
+  }).catch(() => {});
+};
+
+const updateUserPhoto = (url: string, targetRole?: 'super-admin' | 'admin') => {
+  const role = targetRole || (currentUser.value?.role || userRole.value);
+  if (role === 'super-admin') {
+    superAdminPhoto.value = url;
+    if (typeof window !== 'undefined') {
+      if (url) localStorage.setItem('glasses_super_photo', url);
+      else localStorage.removeItem('glasses_super_photo');
+    }
+  } else {
+    storeAdminPhoto.value = url;
+    if (typeof window !== 'undefined') {
+      if (url) localStorage.setItem('glasses_admin_photo', url);
+      else localStorage.removeItem('glasses_admin_photo');
+    }
+  }
+};
 
 // Admin Users List
 const adminUsers = ref<AuthUser[]>([
@@ -112,8 +158,25 @@ const userRole = computed<'super-admin' | 'admin'>(() => {
   return activeStore.value === 'B' ? 'admin' : 'super-admin';
 });
 
-// Active Navigation Tab
-const activeTab = ref<'dashboard' | 'inventory' | 'orders' | 'configurator' | 'transfers' | 'analytics' | 'users'>('dashboard');
+const getInitialActiveTab = (): 'dashboard' | 'inventory' | 'orders' | 'configurator' | 'transfers' | 'analytics' | 'users' => {
+  if (typeof window === 'undefined') return 'inventory';
+  try {
+    const stored = localStorage.getItem('glasses_active_tab');
+    if (stored) return stored as any;
+  } catch (e) { }
+  return 'inventory';
+};
+
+// Active Navigation Tab (Persisted in browser localStorage across page refreshes)
+const activeTab = ref<'dashboard' | 'inventory' | 'orders' | 'configurator' | 'transfers' | 'analytics' | 'users'>(getInitialActiveTab());
+
+watch(activeTab, (newTab) => {
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem('glasses_active_tab', newTab);
+    } catch (e) { }
+  }
+});
 
 // Toast notifications
 const toasts = ref<ToastMessage[]>([]);
@@ -286,10 +349,81 @@ const frames = ref<FrameItem[]>([
     salesCount: 160,
     smartTechEnabled: false,
     blueLightFilterDefault: false
+  },
+  {
+    id: 'frame-a5',
+    name: 'Monarch Gold Titanium',
+    code: 'VC-A520-GLD',
+    store: 'A',
+    price: 520,
+    cost: 180,
+    stock: 12,
+    minStockAlert: 4,
+    material: 'Titanium',
+    rim: 'Rimless',
+    style: 'Executive Rectangle',
+    weightGrams: 15,
+    colors: ['#eab308', '#71717a'],
+    imageUrl: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80',
+    rating: 4.9,
+    salesCount: 78,
+    smartTechEnabled: false,
+    blueLightFilterDefault: true
+  },
+  {
+    id: 'frame-b5',
+    name: 'HyperLight Aero Carbon',
+    code: 'OC-B520-CRB',
+    store: 'B',
+    price: 215,
+    cost: 70,
+    stock: 35,
+    minStockAlert: 8,
+    material: 'Flex-Beta',
+    rim: 'Bold Square',
+    style: 'Wayfarer',
+    weightGrams: 14,
+    colors: ['#1e293b', '#06b6d4'],
+    imageUrl: 'https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=600&q=80',
+    rating: 4.7,
+    salesCount: 145,
+    smartTechEnabled: true,
+    blueLightFilterDefault: true
   }
 ]);
 
+const defaultLenses: LensItem[] = [
+  { id: 'lens-a1', name: 'Progressive HD Ultra 1.67', type: 'Progressive HD', index: '1.67', store: 'A', stock: 35, minStockAlert: 5, price: 180, coating: 'Diamond AR Coating' },
+  { id: 'lens-a2', name: 'Photochromic Transitions Gen8', type: 'Photochromic Transitions', index: '1.67', store: 'A', stock: 20, minStockAlert: 5, price: 150, coating: 'Anti-Reflective Coating' },
+  { id: 'lens-a3', name: 'Single Vision High Index 1.74', type: 'Single Vision', index: '1.74', store: 'A', stock: 18, minStockAlert: 5, price: 190, coating: 'Ultra Clean Coating' },
+  { id: 'lens-a4', name: 'Bifocal Executive Diamond 1.60', type: 'Bifocal', index: '1.60', store: 'A', stock: 22, minStockAlert: 5, price: 165, coating: 'Scratch-Guard Diamond' },
+  { id: 'lens-a5', name: 'Polarized Solar Optics 1.67', type: 'Polarized Solar', index: '1.67', store: 'A', stock: 16, minStockAlert: 5, price: 175, coating: 'UV400 Mirror Coating' },
+
+  { id: 'lens-b1', name: 'Blue-Blocker Cyber 1.60', type: 'Blue-Blocker Cyber', index: '1.60', store: 'B', stock: 40, minStockAlert: 8, price: 110, coating: 'Blue Shield Coating' },
+  { id: 'lens-b2', name: 'Single Vision Standard 1.56', type: 'Single Vision', index: '1.56', store: 'B', stock: 50, minStockAlert: 10, price: 75, coating: 'Anti-Scratch Coating' },
+  { id: 'lens-b3', name: 'Bifocal Anti-Reflective 1.56', type: 'Bifocal', index: '1.56', store: 'B', stock: 25, minStockAlert: 5, price: 95, coating: 'Hydrophobic Coating' },
+  { id: 'lens-b4', name: 'Polycarbonate Impact Shield 1.59', type: 'Impact Shield', index: '1.59', store: 'B', stock: 32, minStockAlert: 6, price: 85, coating: 'Oleophobic Coating' },
+  { id: 'lens-b5', name: 'Digital Workstation Filter 1.60', type: 'Digital Blue', index: '1.60', store: 'B', stock: 28, minStockAlert: 6, price: 105, coating: 'Anti-Glare Coating' }
+];
+
+const loadStoredLenses = (): LensItem[] => {
+  if (typeof window === 'undefined') return defaultLenses;
+  try {
+    const stored = localStorage.getItem('glasses_store_lenses');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) { }
+  return defaultLenses;
+};
+
+// Pre-seeded Lenses Catalog (with browser localStorage persistence across refreshes)
+const lenses = ref<LensItem[]>(loadStoredLenses());
+
+
 // Prescription Orders
+
 const orders = ref<PrescriptionOrder[]>([
   {
     id: 'ord-101',
@@ -474,6 +608,22 @@ export function useGlassesSystem() {
           transfers.value = transfersList;
         }
       }
+
+      // 4. FETCH ALL LENSES FROM DATABASE (GET /api/lenses)
+      const lensesRes = await fetch(`${API_BASE_URL}/lenses`);
+      if (lensesRes.ok) {
+        const data = await lensesRes.json();
+        const lensesList = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+        if (lensesList.length > 0) {
+          // Merge database items with locally saved items so created items never disappear on page refresh
+          const dbIds = new Set(lensesList.map((l: any) => l.id));
+          const localCustom = lenses.value.filter(l => !dbIds.has(l.id));
+          lenses.value = [...localCustom, ...lensesList];
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('glasses_store_lenses', JSON.stringify(lenses.value));
+          }
+        }
+      }
     } catch (err) {
       console.log('NestJS Database REST API offline fallback');
       apiConnected.value = false;
@@ -506,6 +656,33 @@ export function useGlassesSystem() {
     return frames.value.filter(f => f.store === activeStore.value);
   });
 
+  // Filtered lenses based on store selection ('A', 'B', or 'ALL')
+  const filteredLenses = computed(() => {
+    if (activeStore.value === 'ALL') return lenses.value;
+    return lenses.value.filter(l => l.store === activeStore.value);
+  });
+
+  // Update lens stock directly
+  const updateLensStock = async (lensId: string, newStock: number) => {
+    const lens = lenses.value.find(l => l.id === lensId);
+    if (!lens) return;
+    const targetStock = Math.max(0, newStock);
+    lens.stock = targetStock;
+
+    try {
+      await fetch(`${API_BASE_URL}/lenses/${lensId}/stock`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stock: targetStock })
+      });
+      apiConnected.value = true;
+    } catch (e) {
+      console.log('Lens stock updated locally');
+    }
+    showToast('Stock Updated', `Updated stock for ${lens.name} to ${targetStock} units.`, 'info');
+  };
+
+
   // Filtered orders based on store selection
   const filteredOrders = computed(() => {
     if (activeStore.value === 'ALL') return orders.value;
@@ -517,13 +694,13 @@ export function useGlassesSystem() {
     const targetFrames = filteredFrames.value;
     const targetOrders = filteredOrders.value;
 
-    const totalRevenue = targetOrders.reduce((sum, o) => sum + o.totalPrice, 0) + 
+    const totalRevenue = targetOrders.reduce((sum, o) => sum + o.totalPrice, 0) +
       (activeStore.value === 'A' ? 45800 : activeStore.value === 'B' ? 32400 : 78200);
 
     const framesSold = targetFrames.reduce((sum, f) => sum + f.salesCount, 0);
     const lowStockItemsCount = targetFrames.filter(f => f.stock <= f.minStockAlert).length;
-    const avgOrderValue = targetOrders.length > 0 
-      ? Math.round(targetOrders.reduce((sum, o) => sum + o.totalPrice, 0) / targetOrders.length) 
+    const avgOrderValue = targetOrders.length > 0
+      ? Math.round(targetOrders.reduce((sum, o) => sum + o.totalPrice, 0) / targetOrders.length)
       : 0;
 
     return {
@@ -565,16 +742,91 @@ export function useGlassesSystem() {
   });
 
   // Transfer Stock between System A & System B (Persisted to Database)
-  const performStockTransfer = async (frameId: string, fromStore: 'A' | 'B', toStore: 'A' | 'B', qty: number) => {
-    const frame = frames.value.find(f => f.id === frameId);
-    if (!frame) return;
+  const performStockTransfer = async (
+    param1: TransferItemType | string,
+    param2: string | null | ('A' | 'B'),
+    param3: string | null | ('A' | 'B'),
+    param4?: ('A' | 'B') | number,
+    param5?: ('A' | 'B'),
+    param6?: number
+  ) => {
+    let itemType: TransferItemType = 'frame';
+    let frameId: string | null = null;
+    let lensId: string | null = null;
+    let fromStore: 'A' | 'B' = 'A';
+    let toStore: 'A' | 'B' = 'B';
+    let qty: number = 1;
 
-    if (frame.stock < qty) {
-      showToast('Insufficient Stock', `Only ${frame.stock} units available in System ${fromStore}.`, 'warning');
-      return;
+    if (param1 === 'frame' || param1 === 'lens' || param1 === 'glasses') {
+      itemType = param1;
+      frameId = param2 as string | null;
+      lensId = param3 as string | null;
+      fromStore = param4 as 'A' | 'B';
+      toStore = param5 as 'A' | 'B';
+      qty = param6 as number;
+    } else {
+      itemType = 'frame';
+      frameId = param1;
+      fromStore = param2 as 'A' | 'B';
+      toStore = param3 as 'A' | 'B';
+      qty = param4 as number;
     }
 
-    frame.stock -= qty;
+    let frameObj = frameId ? frames.value.find(f => f.id === frameId) : null;
+    let lensObj = lensId ? lenses.value.find(l => l.id === lensId) : null;
+
+    if (itemType === 'frame' || itemType === 'glasses') {
+      if (!frameObj) {
+        showToast('Selection Required', 'Please select a frame to transfer.', 'warning');
+        return;
+      }
+      if (frameObj.stock < qty) {
+        showToast('Insufficient Stock', `Only ${frameObj.stock} units of frame available in System ${fromStore}.`, 'warning');
+        return;
+      }
+    }
+
+    if (itemType === 'lens' || itemType === 'glasses') {
+      if (!lensObj) {
+        showToast('Selection Required', 'Please select lenses to transfer.', 'warning');
+        return;
+      }
+      if (lensObj.stock < qty) {
+        showToast('Insufficient Stock', `Only ${lensObj.stock} units of lenses available in System ${fromStore}.`, 'warning');
+        return;
+      }
+    }
+
+    // Deduct stock
+    if (frameObj) frameObj.stock -= qty;
+    if (lensObj) lensObj.stock -= qty;
+
+    let itemName = '';
+    if (itemType === 'glasses' && frameObj && lensObj) {
+      itemName = `${frameObj.name} + ${lensObj.name}`;
+    } else if (itemType === 'lens' && lensObj) {
+      itemName = lensObj.name;
+    } else if (frameObj) {
+      itemName = frameObj.name;
+    }
+
+    const newTransfer: CrossStoreTransfer = {
+      id: `tr-${Date.now()}`,
+      itemType,
+      itemName,
+      frameId: frameObj?.id || '',
+      frameName: frameObj?.name || '',
+      lensId: lensObj?.id || '',
+      lensName: lensObj?.name || '',
+      fromStore,
+      toStore,
+      quantity: qty,
+      requestedBy: `Manager System ${toStore}`,
+      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16),
+      status: 'Completed'
+    };
+
+    transfers.value.unshift(newTransfer);
 
     // Call NestJS Backend API (MySQL/PostgreSQL DB)
     try {
@@ -582,7 +834,12 @@ export function useGlassesSystem() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          frameId: frame.id,
+          itemType,
+          itemName,
+          frameId: frameObj?.id || null,
+          frameName: frameObj?.name || null,
+          lensId: lensObj?.id || null,
+          lensName: lensObj?.name || null,
           fromStore,
           toStore,
           quantity: qty,
@@ -595,8 +852,9 @@ export function useGlassesSystem() {
       console.log('Transfers saved locally');
     }
 
-    showToast('Transfer Complete', `Successfully moved ${qty}x ${frame.name} from System ${fromStore} to System ${toStore}.`, 'success');
+    showToast('Transfer Complete', `Successfully moved ${qty}x ${itemName} from System ${fromStore} to System ${toStore}.`, 'success');
   };
+
 
   // Advance Order Stage (Persisted to Database)
   const updateOrderStage = async (orderId: string, newStage: OrderStage) => {
@@ -688,18 +946,68 @@ export function useGlassesSystem() {
 
     // Call NestJS Backend API (MySQL/PostgreSQL DB)
     try {
-      await fetch(`${API_BASE_URL}/frames`, {
+      const res = await fetch(`${API_BASE_URL}/frames`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newFrameData)
       });
+      if (res.ok) {
+        const saved = await res.json();
+        const savedFrame = saved.data || saved;
+        if (savedFrame && savedFrame.id) {
+          const idx = frames.value.findIndex(f => f.id === id);
+          if (idx !== -1) {
+            frames.value[idx] = { ...completeFrame, ...savedFrame };
+          }
+        }
+      }
       apiConnected.value = true;
-      await fetchBackendData();
     } catch (e) {
       console.log('Frame created locally');
     }
 
     showToast('New Frame Added', `${newFrameData.name} (${newFrameData.code}) added to System ${newFrameData.store} catalog.`, 'success');
+  };
+
+  // Create New Lens Model Item
+  const addNewLens = async (newLensData: Omit<LensItem, 'id'>) => {
+    const id = 'lens-' + Date.now();
+    const completeLens: LensItem = {
+      ...newLensData,
+      id
+    };
+
+    lenses.value.unshift(completeLens);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('glasses_store_lenses', JSON.stringify(lenses.value));
+    }
+
+    // Call NestJS Backend API (MySQL/PostgreSQL DB)
+    try {
+      const res = await fetch(`${API_BASE_URL}/lenses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newLensData)
+      });
+      if (res.ok) {
+        const saved = await res.json();
+        const savedLens = saved.data || saved;
+        if (savedLens && savedLens.id) {
+          const idx = lenses.value.findIndex(l => l.id === id);
+          if (idx !== -1) {
+            lenses.value[idx] = { ...completeLens, ...savedLens };
+          }
+        }
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('glasses_store_lenses', JSON.stringify(lenses.value));
+        }
+      }
+      apiConnected.value = true;
+    } catch (e) {
+      console.log('Lens created locally');
+    }
+
+    showToast('New Lens Added', `${newLensData.name} added to System ${newLensData.store} catalog.`, 'success');
   };
 
   const loginWithGmail = async (email: string, password: string) => {
@@ -760,7 +1068,8 @@ export function useGlassesSystem() {
     currentUser.value = null;
     activeStore.value = 'ALL';
     activeTab.value = 'dashboard';
-    window.history.pushState({}, '', '/');
+    localStorage.removeItem('glasses_current_path');
+    window.history.pushState({}, '', '/store');
     window.dispatchEvent(new PopStateEvent('popstate'));
     showToast('Signed Out', 'You have been signed out of your session.', 'info');
   };
@@ -838,14 +1147,18 @@ export function useGlassesSystem() {
     activeTab,
     userRole,
     currentUser,
+    userPhoto,
+    updateUserPhoto,
     isMobileSidebarOpen,
     apiConnected,
     API_BASE_URL,
     toasts,
     frames,
+    lenses,
     orders,
     transfers,
     filteredFrames,
+    filteredLenses,
     filteredOrders,
     storeMetrics,
     systemAMetrics,
@@ -859,11 +1172,14 @@ export function useGlassesSystem() {
     updateOrderStage,
     addNewOrder,
     updateFrameStock,
+    updateLensStock,
     addNewFrame,
+    addNewLens,
     loginWithGmail,
     logoutUser,
     adminUsers,
     fetchAdminUsers,
-    registerNewAdminUser
+    registerNewAdminUser,
+    syncProfileToBackend
   };
 }

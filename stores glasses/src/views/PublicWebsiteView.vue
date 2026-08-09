@@ -343,6 +343,25 @@
                 </ul>
               </div>
             </div>
+
+            <!-- Telegram QR Code Column -->
+            <div class="footer-col qr-col">
+              <div class="f_widget qr-widget">
+                <h3 class="f-title">Telegram QR Code</h3>
+                <div class="footer-qr-card glass-panel">
+                  <div class="qr-img-wrapper">
+                    <img 
+                      src="/telegram-qr.png" 
+                      alt="Telegram QR Code" 
+                      class="footer-qr-img" 
+                    />
+                  </div>
+                  <div class="qr-info-label">
+                    <span>Scan with Telegram</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -416,6 +435,8 @@ const handleImgError = (event: Event) => {
     img.src = 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80';
   }
 };
+
+
 
 onMounted(() => {
   startBgTimer();
@@ -1331,8 +1352,52 @@ const goToAdminPortal = () => {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 0.8fr 1fr 1.1fr;
-  gap: 32px;
+  grid-template-columns: 1.3fr 0.8fr 0.9fr 1.1fr 1.1fr;
+  gap: 28px;
+}
+
+/* Telegram QR Code Image Container */
+.footer-qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.qr-img-wrapper {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  padding: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-qr-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.qr-info-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .brand-logo-footer {
@@ -1483,10 +1548,10 @@ const goToAdminPortal = () => {
   100% { left: 100%; }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .hero-content { grid-template-columns: 1fr; }
   .stores-grid { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr 1fr; }
 }
 
 @media (max-width: 768px) {
@@ -1494,6 +1559,7 @@ const goToAdminPortal = () => {
   .public-nav { display: none; }
   .hero-title { font-size: 2.2rem; }
   .section-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 640px) {

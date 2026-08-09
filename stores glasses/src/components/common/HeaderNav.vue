@@ -41,12 +41,105 @@
       </button>
 
       <!-- User Profile & Auth Badge -->
-      <div v-if="currentUser" class="user-profile-badge" :title="`Signed in as ${currentUser.email}`">
-        <span class="user-avatar">{{ currentUser.email.charAt(0).toUpperCase() }}</span>
-        <div class="user-info">
-          <span class="user-email">{{ currentUser.email }}</span>
-          <span class="user-role-tag">{{ currentUser.role === 'super-admin' ? 'Super Admin' : 'Store Admin' }}</span>
+      <div v-if="currentUser" class="profile-badge-wrap">
+        <!-- Clickable Badge -->
+        <div
+          class="user-profile-badge"
+          :class="{ 'badge-open': profileOpen }"
+          @click="profileOpen = !profileOpen"
+          :title="`Signed in as ${currentUser.email}`"
+          style="cursor:pointer"
+        >
+          <img v-if="userPhoto" :src="userPhoto" class="user-avatar-img" alt="Profile" />
+          <span v-else class="user-avatar" :class="currentUser.role === 'super-admin' ? 'av-super' : 'av-admin'">
+            {{ currentUser.email.charAt(0).toUpperCase() }}
+          </span>
+          <div class="user-info">
+            <span class="user-email">{{ currentUser.email }}</span>
+            <span class="user-role-tag">{{ currentUser.role === 'super-admin' ? 'Super Admin' : 'Store Admin' }}</span>
+          </div>
+          <Icon name="chevron-down" size="14" :style="{ transform: profileOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease' }" />
         </div>
+
+        <!-- ── Super Admin Profile Card ── -->
+        <Teleport to="body">
+          <div v-if="profileOpen && currentUser.role === 'super-admin'" class="profile-card-overlay" @click.self="profileOpen = false">
+            <div class="profile-card super-profile-card">
+              <button class="profile-card-close" @click="profileOpen = false">
+                <Icon name="x" size="16" />
+              </button>
+              <div class="pc-avatar-row">
+                <img v-if="superAdminPhoto" :src="superAdminPhoto" class="pc-avatar-img" alt="Profile Photo" />
+                <div v-else class="pc-avatar av-super">S</div>
+                <div>
+                  <span class="pc-role-chip super-chip">👑 Super Admin Executive</span>
+                  <h3 class="pc-name">Super Admin Executive</h3>
+                  <span class="pc-email">superadmin@gmail.com</span>
+                </div>
+              </div>
+              <div class="pc-divider"></div>
+              <div class="pc-info-list">
+                <div class="pc-info-row">
+                  <span class="pc-info-lbl">Assigned Scope</span>
+                  <span class="pc-info-val cyan">System A (Luxury Flagship)</span>
+                </div>
+                <div class="pc-info-row">
+                  <span class="pc-info-lbl">Privileges</span>
+                  <span class="pc-info-val">Full Global Operations</span>
+                </div>
+                <div class="pc-info-row">
+                  <span class="pc-info-lbl">Status</span>
+                  <span class="pc-info-val green"><span class="pc-dot green"></span>Active &amp; Verified</span>
+                </div>
+              </div>
+              <div class="pc-divider"></div>
+              <button class="pc-signout-btn" @click="() => { profileOpen = false; logoutUser(); }">
+                <Icon name="sign-out" size="16" />
+                <span>Sign Out Session</span>
+              </button>
+            </div>
+          </div>
+        </Teleport>
+
+        <!-- ── Store Admin Profile Card ── -->
+        <Teleport to="body">
+          <div v-if="profileOpen && currentUser.role === 'admin'" class="profile-card-overlay" @click.self="profileOpen = false">
+            <div class="profile-card admin-profile-card">
+              <button class="profile-card-close" @click="profileOpen = false">
+                <Icon name="x" size="16" />
+              </button>
+              <div class="pc-avatar-row">
+                <img v-if="storeAdminPhoto" :src="storeAdminPhoto" class="pc-avatar-img" alt="Profile Photo" />
+                <div v-else class="pc-avatar av-admin">A</div>
+                <div>
+                  <span class="pc-role-chip admin-chip">🛡️ Store Admin Manager</span>
+                  <h3 class="pc-name">System B Store Admin</h3>
+                  <span class="pc-email">admin@gmail.com</span>
+                </div>
+              </div>
+              <div class="pc-divider"></div>
+              <div class="pc-info-list">
+                <div class="pc-info-row">
+                  <span class="pc-info-lbl">Assigned Store</span>
+                  <span class="pc-info-val violet">System B (Express Smart)</span>
+                </div>
+                <div class="pc-info-row">
+                  <span class="pc-info-lbl">Privileges</span>
+                  <span class="pc-info-val">Store B Stock &amp; Prescription Orders</span>
+                </div>
+                <div class="pc-info-row">
+                  <span class="pc-info-lbl">Status</span>
+                  <span class="pc-info-val green"><span class="pc-dot green"></span>Active &amp; Verified</span>
+                </div>
+              </div>
+              <div class="pc-divider"></div>
+              <button class="pc-signout-btn" @click="() => { profileOpen = false; logoutUser(); }">
+                <Icon name="sign-out" size="16" />
+                <span>Sign Out Session</span>
+              </button>
+            </div>
+          </div>
+        </Teleport>
       </div>
 
       <button v-else class="btn-secondary" @click="$emit('open-login-modal')">
@@ -83,7 +176,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useGlassesSystem } from '../../composables/useGlassesSystem';
 import { useRouter } from '../../router';
 import Icon from './Icon.vue';
@@ -94,6 +187,10 @@ const {
   activeStore, 
   userRole, 
   currentUser,
+  userPhoto,
+  superAdminPhoto,
+  storeAdminPhoto,
+  logoutUser,
   theme, 
   toggleTheme, 
   currentLang,
@@ -103,6 +200,8 @@ const {
   showToast 
 } = useGlassesSystem();
 const { isSuperAdmin, isStoreAdmin } = useRouter();
+
+const profileOpen = ref(false);
 
 const handleSyncDatabase = async () => {
   await fetchBackendData();
@@ -368,5 +467,217 @@ const navThemeClass = computed(() => {
 .user-role-tag {
   font-size: 0.65rem;
   color: var(--text-dim);
+}
+
+/* ─── Profile Avatar & Dropdown Styles ─── */
+.user-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--system-b-color, #c084fc);
+  flex-shrink: 0;
+}
+
+.profile-badge-wrap {
+  position: relative;
+}
+
+.badge-open {
+  border-color: rgba(6, 182, 212, 0.5) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.av-super {
+  background: linear-gradient(135deg, #06b6d4, #10b981) !important;
+}
+
+.av-admin {
+  background: linear-gradient(135deg, #c084fc, #8b5cf6) !important;
+}
+
+/* ─── Floating Profile Card Overlay ─── */
+.profile-card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+}
+
+.profile-card {
+  position: fixed;
+  top: 74px;
+  right: 24px;
+  width: 310px;
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  z-index: 9999;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: pc-drop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pc-drop {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)     scale(1);    }
+}
+
+.super-profile-card {
+  background: linear-gradient(160deg, rgba(6, 182, 212, 0.12) 0%, rgba(13, 19, 33, 0.96) 100%);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.admin-profile-card {
+  background: linear-gradient(160deg, rgba(192, 132, 252, 0.12) 0%, rgba(13, 19, 33, 0.96) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.3);
+}
+
+.profile-card-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover { background: rgba(255, 255, 255, 0.14); color: var(--text-main); }
+}
+
+.pc-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+}
+
+.pc-avatar-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(192, 132, 252, 0.5);
+  box-shadow: 0 0 16px rgba(192, 132, 252, 0.4);
+  flex-shrink: 0;
+}
+
+.pc-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pc-role-chip {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  margin-bottom: 5px;
+}
+
+.super-chip {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.admin-chip {
+  background: rgba(192, 132, 252, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(192, 132, 252, 0.3);
+}
+
+.pc-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.pc-email {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.pc-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 12px 0;
+}
+
+.pc-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pc-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.pc-info-lbl {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pc-info-val {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  &.cyan   { color: #06b6d4; }
+  &.violet { color: #c084fc; }
+  &.green  { color: #10b981; }
+}
+
+.pc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.green { background: #10b981; box-shadow: 0 0 6px #10b981; }
+}
+
+.pc-signout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.2);
+    transform: translateY(-1px);
+  }
 }
 </style>

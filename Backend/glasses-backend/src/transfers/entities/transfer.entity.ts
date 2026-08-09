@@ -5,11 +5,23 @@ export class TransferEntity {
   @PrimaryColumn()
   id: string;
 
-  @Column()
+  @Column({ nullable: true })
+  itemType: string;
+
+  @Column({ nullable: true })
+  itemName: string;
+
+  @Column({ nullable: true })
   frameId: string;
 
-  @Column()
+  @Column({ nullable: true })
   frameName: string;
+
+  @Column({ nullable: true })
+  lensId: string;
+
+  @Column({ nullable: true })
+  lensName: string;
 
   @Column({ type: 'varchar', length: 10 })
   fromStore: 'A' | 'B';

@@ -71,7 +71,7 @@ import AnalyticsCharts from '../components/analytics/AnalyticsCharts.vue';
 import InventoryManager from '../components/frames/InventoryManager.vue';
 import PrescriptionOrders from '../components/orders/PrescriptionOrders.vue';
 import FrameConfigurator from '../components/frames/FrameConfigurator.vue';
-import AdminProfiles from '../components/stores/AdminProfiles.vue';
+import AdminProfiles from '../components/super_admin/AdminProfiles.vue';
 
 defineEmits(['open-transfer-modal', 'open-order-modal', 'open-frame-modal']);
 

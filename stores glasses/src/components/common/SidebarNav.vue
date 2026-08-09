@@ -41,18 +41,6 @@
     </div>
 
     <div class="sidebar-bottom-group">
-      <!-- Active Store Status Banner -->
-      <div class="active-store-card" :class="storeCardClass">
-        <div class="card-header">
-          <span class="pulse-dot"></span>
-          <span class="store-scope-label">Active Scope</span>
-        </div>
-        <div class="card-body">
-          <h4 class="scope-title">{{ scopeTitle }}</h4>
-          <p class="scope-desc">{{ scopeDesc }}</p>
-        </div>
-      </div>
-
       <!-- Sign Out Action Box -->
       <div class="sidebar-action-box">
         <button class="btn-signout" @click="logoutUser" title="Sign out of current session">
@@ -89,7 +77,14 @@ const navItems = computed(() => {
   ];
 
   if (userRole.value === 'super-admin') {
-    items.push({ id: 'users', title: 'Admin Profiles', icon: 'user' });
+    items.push({ id: 'super-profile', title: 'My Profile', icon: 'user' });
+    items.push({ id: 'users', title: 'Admin Accounts', icon: 'users' });
+    items.push({ id: 'settings', title: 'Super Admin Settings', icon: 'settings' });
+  }
+
+  if (userRole.value === 'admin') {
+    items.push({ id: 'admin-profile', title: 'My Profile', icon: 'user' });
+    items.push({ id: 'admin-settings', title: 'Admin Settings', icon: 'settings' });
   }
 
   return items;
@@ -100,23 +95,7 @@ const selectTab = (id: any) => {
   isMobileSidebarOpen.value = false;
 };
 
-const scopeTitle = computed(() => {
-  if (activeStore.value === 'A') return '👑 System A (Super Admin)';
-  if (activeStore.value === 'B') return '🛡️ System B (Store Admin)';
-  return '📊 Master Enterprise Overview';
-});
 
-const scopeDesc = computed(() => {
-  if (activeStore.value === 'A') return 'VisionCraft Flagship Store & Enterprise Optics';
-  if (activeStore.value === 'B') return 'OptiCare Express & AR Smart Frames';
-  return 'Full Enterprise Overview (System A + System B)';
-});
-
-const storeCardClass = computed(() => {
-  if (activeStore.value === 'A') return 'card-system-a';
-  if (activeStore.value === 'B') return 'card-system-b';
-  return 'card-system-all';
-});
 </script>
 
 <style scoped>
@@ -224,71 +203,6 @@ const storeCardClass = computed(() => {
   flex-direction: column;
   gap: 12px;
   margin-top: 24px;
-}
-
-.active-store-card {
-  padding: 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: var(--bg-input);
-}
-
-.card-system-a {
-  border-color: rgba(6, 182, 212, 0.3);
-  background: linear-gradient(180deg, rgba(6, 182, 212, 0.08) 0%, rgba(13, 19, 33, 0.8) 100%);
-
-  .pulse-dot { background: #06b6d4; }
-  .scope-title { color: #06b6d4; }
-}
-
-.card-system-b {
-  border-color: rgba(168, 85, 247, 0.3);
-  background: linear-gradient(180deg, rgba(168, 85, 247, 0.08) 0%, rgba(13, 19, 33, 0.8) 100%);
-
-  .pulse-dot { background: #c084fc; }
-  .scope-title { color: #c084fc; }
-}
-
-.card-system-all {
-  border-color: rgba(59, 130, 246, 0.3);
-  background: linear-gradient(180deg, rgba(59, 130, 246, 0.08) 0%, rgba(13, 19, 33, 0.8) 100%);
-
-  .pulse-dot { background: #3b82f6; }
-  .scope-title { color: #3b82f6; }
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  box-shadow: 0 0 6px currentColor;
-}
-
-.store-scope-label {
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-dim);
-  font-weight: 700;
-}
-
-.scope-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  margin-bottom: 2px;
-}
-
-.scope-desc {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  line-height: 1.3;
 }
 
 .sidebar-action-box {

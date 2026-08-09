@@ -1,8 +1,29 @@
-import { IsString, IsEnum, IsNumber, Min } from 'class-validator';
+import { IsString, IsEnum, IsNumber, Min, IsOptional } from 'class-validator';
 
 export class CreateTransferDto {
+  @IsOptional()
   @IsString()
-  frameId: string;
+  itemType?: string;
+
+  @IsOptional()
+  @IsString()
+  itemName?: string;
+
+  @IsOptional()
+  @IsString()
+  frameId?: string;
+
+  @IsOptional()
+  @IsString()
+  frameName?: string;
+
+  @IsOptional()
+  @IsString()
+  lensId?: string;
+
+  @IsOptional()
+  @IsString()
+  lensName?: string;
 
   @IsEnum(['A', 'B'])
   fromStore: 'A' | 'B';

@@ -78,6 +78,29 @@
           }
         },
         {
+          "name": "Update Admin Profile & Base64 Photo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@gmail.com\",\n  \"name\": \"Super Admin Executive\",\n  \"title\": \"Enterprise Chief Executive\",\n  \"phone\": \"+855 12 999 888\",\n  \"avatarPhoto\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/auth/profile",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "auth", "profile"]
+            }
+          }
+        },
+        {
           "name": "Get All Admin Users",
           "request": {
             "method": "GET",
@@ -201,6 +224,83 @@
               "host": ["localhost"],
               "port": "3000",
               "path": ["api", "frames", "frame-a1", "stock"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lenses",
+      "item": [
+        {
+          "name": "Get All Glasses Lenses",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/lenses",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "lenses"]
+            }
+          }
+        },
+        {
+          "name": "Get Lens Details by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/lenses/lens-001",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "lenses", "lens-001"]
+            }
+          }
+        },
+        {
+          "name": "Create New Glasses Lens",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ultra Thin High Index 1.74\",\n  \"category\": \"Single Vision\",\n  \"indexRatio\": \"1.74\",\n  \"coating\": \"Super Hydrophobic AR + Blue Cut\",\n  \"price\": 189,\n  \"cost\": 55,\n  \"stock\": 45,\n  \"minStockAlert\": 10,\n  \"imageUrl\": \"https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=600&q=80\",\n  \"uvProtection\": true,\n  \"blueCut\": true,\n  \"photochromic\": false\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/lenses",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "lenses"]
+            }
+          }
+        },
+        {
+          "name": "Update Lens Stock Level",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 40\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/lenses/lens-001/stock",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "lenses", "lens-001", "stock"]
             }
           }
         }

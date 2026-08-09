@@ -1,106 +1,7 @@
 <template>
   <div class="system-view system-b-page animate-fade-in">
-    <!-- Dedicated System B Hero Banner -->
-    <div class="glass-panel store-hero-banner hero-system-b">
-      <div class="hero-main">
-        <div class="store-badge-large badge-b">
-          <span class="pulse-dot dot-b"></span>
-          <span>🛡️ STORE ADMIN PORTAL • SYSTEM B</span>
-        </div>
-        <h1 class="store-hero-title">
-          OptiCare <span class="accent-violet">Store Admin Suite</span>
-        </h1>
-        <p class="store-hero-subtitle">
-          Direct Branch Operations, Express Frame Catalog, Prescription Order Pipeline & AR Smart Configurator
-        </p>
-      </div>
 
-      <div class="hero-stats-row">
-        <div class="hero-stat">
-          <span class="stat-lbl">System B Gross Revenue</span>
-          <h3 class="stat-num color-violet">${{ systemBMetrics.revenue.toLocaleString() }}</h3>
-        </div>
-        <div class="hero-stat">
-          <span class="stat-lbl">Active Models</span>
-          <h3 class="stat-num">{{ systemBMetrics.framesCount }} Frames</h3>
-        </div>
-        <div class="hero-stat">
-          <span class="stat-lbl">Total Stock</span>
-          <h3 class="stat-num">{{ systemBMetrics.totalStock }} Units</h3>
-        </div>
-      </div>
-    </div>
 
-    <!-- System B Executive KPI Grid -->
-    <div class="kpi-grid">
-      <div class="glass-panel glass-panel-interactive kpi-card">
-        <div class="card-top">
-          <div class="icon-box icon-purple">
-            <Icon name="dollar-sign" size="22" color="#c084fc" />
-          </div>
-          <span class="trend-badge positive">+24.8%</span>
-        </div>
-        <div class="card-main">
-          <span class="kpi-label">System B Revenue</span>
-          <h2 class="kpi-value">${{ systemBMetrics.revenue.toLocaleString() }}</h2>
-        </div>
-        <div class="card-footer">
-          <span class="footer-meta">41.3% Share of Enterprise Revenue</span>
-        </div>
-      </div>
-
-      <div class="glass-panel glass-panel-interactive kpi-card">
-        <div class="card-top">
-          <div class="icon-box icon-purple">
-            <Icon name="glasses" size="22" color="#c084fc" />
-          </div>
-          <span class="trend-badge positive">+29.1%</span>
-        </div>
-        <div class="card-main">
-          <span class="kpi-label">System B Frames Sold</span>
-          <h2 class="kpi-value">790 <span class="unit">units</span></h2>
-        </div>
-        <div class="card-footer">
-          <span class="footer-meta">Avg Frame Price: <strong>$199</strong></span>
-        </div>
-      </div>
-
-      <div class="glass-panel glass-panel-interactive kpi-card">
-        <div class="card-top">
-          <div class="icon-box icon-blue">
-            <Icon name="eye" size="22" color="#3b82f6" />
-          </div>
-          <span class="badge badge-info">In Pipeline</span>
-        </div>
-        <div class="card-main">
-          <span class="kpi-label">Active Orders</span>
-          <h2 class="kpi-value">{{ systemBMetrics.activeOrders }}</h2>
-        </div>
-        <div class="card-footer">
-          <span class="footer-meta">Smart AR Audio Calibration</span>
-        </div>
-      </div>
-
-      <div class="glass-panel glass-panel-interactive kpi-card">
-        <div class="card-top">
-          <div class="icon-box icon-amber">
-            <Icon name="alert-triangle" size="22" color="#f59e0b" />
-          </div>
-          <span class="badge" :class="systemBMetrics.lowStock > 0 ? 'badge-warning' : 'badge-success'">
-            {{ systemBMetrics.lowStock > 0 ? 'Action Required' : 'Healthy' }}
-          </span>
-        </div>
-        <div class="card-main">
-          <span class="kpi-label">Low Stock Alerts</span>
-          <h2 class="kpi-value" :class="{ 'text-amber': systemBMetrics.lowStock > 0 }">
-            {{ systemBMetrics.lowStock }} <span class="unit">models</span>
-          </h2>
-        </div>
-        <div class="card-footer">
-          <span class="footer-meta">Stock Threshold: &le; 10 units</span>
-        </div>
-      </div>
-    </div>
 
     <!-- Main View Section based on Active Tab -->
     <div v-if="activeTab === 'dashboard'" class="tab-content">
@@ -143,6 +44,14 @@
     <div v-else-if="activeTab === 'analytics'" class="tab-content">
       <AnalyticsCharts />
     </div>
+
+    <div v-else-if="activeTab === 'admin-profile'" class="tab-content">
+      <AdminProfile />
+    </div>
+
+    <div v-else-if="activeTab === 'admin-settings'" class="tab-content">
+      <AdminSettings />
+    </div>
   </div>
 </template>
 
@@ -155,6 +64,8 @@ import AnalyticsCharts from '../components/analytics/AnalyticsCharts.vue';
 import InventoryManager from '../components/frames/InventoryManager.vue';
 import PrescriptionOrders from '../components/orders/PrescriptionOrders.vue';
 import FrameConfigurator from '../components/frames/FrameConfigurator.vue';
+import AdminProfile from '../components/admin/AdminProfile.vue';
+import AdminSettings from '../components/admin/AdminSettings.vue';
 
 defineEmits(['quick-transfer', 'open-order-modal', 'open-frame-modal']);
 

@@ -22,6 +22,15 @@ export class UserEntity {
 
   @Column({ default: true })
   isActive: boolean;
+
+  @Column({ type: 'longtext', nullable: true })
+  avatarPhoto?: string;
+
+  @Column({ nullable: true })
+  title?: string;
+
+  @Column({ nullable: true })
+  phone?: string;
 }
 
 export { UserEntity as User };
