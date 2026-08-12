@@ -37,25 +37,25 @@ export function useRouter() {
   };
 
   // Route matches
-  const isSuperAdmin = computed(() => 
-    currentPath.value === '/super-admin' || 
-    currentPath.value === '/systemA' || 
+  const isSuperAdmin = computed(() =>
+    currentPath.value === '/super-admin' ||
+    currentPath.value === '/systemA' ||
     currentPath.value === '/system-a'
   );
 
-  const isStoreAdmin = computed(() => 
-    currentPath.value === '/admin' || 
-    currentPath.value === '/systemB' || 
+  const isStoreAdmin = computed(() =>
+    currentPath.value === '/admin' ||
+    currentPath.value === '/systemB' ||
     currentPath.value === '/system-b'
   );
 
-  const isMaster = computed(() => 
-    currentPath.value === '/master' || 
+  const isMaster = computed(() =>
+    currentPath.value === '/master' ||
     currentPath.value === '/all'
   );
 
-  const isPublicWebsite = computed(() => 
-    currentPath.value === '/store' || 
+  const isPublicWebsite = computed(() =>
+    currentPath.value === '/store' ||
     currentPath.value === '/public'
   );
 

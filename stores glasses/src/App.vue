@@ -4,7 +4,8 @@
     <PublicWebsiteView 
       v-if="isPublicWebsite" 
       @open-order-modal="isOrderModalOpen = true"
-      @open-login-modal="isLoginModalOpen = true"
+      @open-login-modal="openLoginModal('login')"
+      @open-signup-modal="openLoginModal('signup')"
     />
 
     <!-- Admin Portals Management View (Route: /super-admin, /admin, /master) -->
@@ -13,7 +14,8 @@
       <HeaderNav 
         @open-order-modal="isOrderModalOpen = true"
         @open-transfer-modal="openTransferModal(null)"
-        @open-login-modal="isLoginModalOpen = true"
+        @open-login-modal="openLoginModal('login')"
+        @open-signup-modal="openLoginModal('signup')"
       />
 
       <!-- App Body Layout (Sidebar + Main Content Area) -->
@@ -53,7 +55,14 @@
     <!-- Modals -->
     <LoginModal
       :isOpen="isLoginModalOpen"
+      :initialMode="loginModalMode"
       @close="isLoginModalOpen = false"
+    />
+
+    <SignUpModal
+      :isOpen="isSignUpModalOpen"
+      @close="isSignUpModalOpen = false"
+      @switch-to-login="() => { isSignUpModalOpen = false; openLoginModal('login'); }"
     />
 
     <NewOrderModal 
@@ -106,6 +115,7 @@ import MasterView from './views/MasterView.vue';
 import NewOrderModal from './components/orders/NewOrderModal.vue';
 import NewFrameModal from './components/frames/NewFrameModal.vue';
 import LoginModal from './components/auth/LoginModal.vue';
+import SignUpModal from './components/auth/SignUpModal.vue';
 import CrossStoreTransferModal from './components/stores/CrossStoreTransferModal.vue';
 import Icon from './components/common/Icon.vue';
 
@@ -113,10 +123,23 @@ const { toasts, removeToast } = useGlassesSystem();
 const { isSuperAdmin, isStoreAdmin, isPublicWebsite } = useRouter();
 
 const isLoginModalOpen = ref(false);
+const isSignUpModalOpen = ref(false);
+const loginModalMode = ref<'login' | 'signup'>('login');
 const isOrderModalOpen = ref(false);
 const isFrameModalOpen = ref(false);
 const isTransferModalOpen = ref(false);
 const selectedTransferFrame = ref<FrameItem | null>(null);
+
+const openLoginModal = (mode: 'login' | 'signup' = 'login') => {
+  loginModalMode.value = mode;
+  if (mode === 'signup') {
+    isSignUpModalOpen.value = true;
+    isLoginModalOpen.value = false;
+  } else {
+    isLoginModalOpen.value = true;
+    isSignUpModalOpen.value = false;
+  }
+};
 
 const openTransferModal = (frame: FrameItem | null) => {
   selectedTransferFrame.value = frame;

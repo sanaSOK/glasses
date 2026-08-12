@@ -31,6 +31,12 @@ export class UserEntity {
 
   @Column({ nullable: true })
   phone?: string;
+
+  @Column({ nullable: true })
+  storeName?: string;
+
+  @Column({ type: 'text', nullable: true })
+  address?: string;
 }
 
 export { UserEntity as User };

@@ -73,7 +73,7 @@
                 <div v-else class="pc-avatar av-super">S</div>
                 <div>
                   <span class="pc-role-chip super-chip">👑 Super Admin Executive</span>
-                  <h3 class="pc-name">Super Admin Executive</h3>
+                  <h3 class="pc-name">{{ superAdminName }}</h3>
                   <span class="pc-email">superadmin@gmail.com</span>
                 </div>
               </div>
@@ -113,7 +113,7 @@
                 <div v-else class="pc-avatar av-admin">A</div>
                 <div>
                   <span class="pc-role-chip admin-chip">🛡️ Store Admin Manager</span>
-                  <h3 class="pc-name">System B Store Admin</h3>
+                  <h3 class="pc-name">{{ storeAdminName }}</h3>
                   <span class="pc-email">admin@gmail.com</span>
                 </div>
               </div>
@@ -181,7 +181,7 @@ import { useGlassesSystem } from '../../composables/useGlassesSystem';
 import { useRouter } from '../../router';
 import Icon from './Icon.vue';
 
-defineEmits(['open-order-modal', 'open-transfer-modal', 'open-login-modal']);
+defineEmits(['open-order-modal', 'open-transfer-modal', 'open-login-modal', 'open-signup-modal']);
 
 const { 
   activeStore, 
@@ -190,6 +190,8 @@ const {
   userPhoto,
   superAdminPhoto,
   storeAdminPhoto,
+  superAdminProfile,
+  storeAdminProfile,
   logoutUser,
   theme, 
   toggleTheme, 
@@ -202,6 +204,9 @@ const {
 const { isSuperAdmin, isStoreAdmin } = useRouter();
 
 const profileOpen = ref(false);
+
+const superAdminName = computed(() => superAdminProfile.value?.name || 'Super Admin Executive');
+const storeAdminName = computed(() => storeAdminProfile.value?.name || 'System B Store Admin');
 
 const handleSyncDatabase = async () => {
   await fetchBackendData();
@@ -677,6 +682,33 @@ const navThemeClass = computed(() => {
 
   &:hover {
     background: rgba(239, 68, 68, 0.2);
+    transform: translateY(-1px);
+  }
+}
+
+.auth-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-signup-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #10b981;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: rgba(16, 185, 129, 0.5);
     transform: translateY(-1px);
   }
 }

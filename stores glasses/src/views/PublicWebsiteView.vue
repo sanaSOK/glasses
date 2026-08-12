@@ -389,7 +389,7 @@ import { useRouter } from '../router';
 import Icon from '../components/common/Icon.vue';
 import FrameConfigurator from '../components/frames/FrameConfigurator.vue';
 
-defineEmits(['open-order-modal', 'open-login-modal']);
+defineEmits(['open-order-modal', 'open-login-modal', 'open-signup-modal']);
 
 const { 
   frames, 
@@ -661,6 +661,34 @@ const goToAdminPortal = () => {
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6);
+  }
+}
+
+.auth-header-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-signup-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #10b981;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(16, 185, 129, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
   }
 }
 

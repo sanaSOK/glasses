@@ -15,9 +15,9 @@
           <input ref="fileInputRef" type="file" accept="image/*" class="ap-file-hidden" @change="handlePhotoUpload" />
         </div>
         <div class="ap-identity">
-          <div class="ap-role-badge">🛡️ Store Admin Manager</div>
-          <h2>System B Store Admin</h2>
-          <span class="ap-email">admin@gmail.com</span>
+          <div class="ap-role-badge">🛡️ {{ storeAdminProfile.title || 'Store Admin Manager' }}</div>
+          <h2>{{ storeAdminProfile.name }}</h2>
+          <span class="ap-email">{{ storeAdminProfile.email }}</span>
         </div>
       </div>
       <div class="ap-banner-right">
@@ -247,11 +247,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useGlassesSystem } from '../../composables/useGlassesSystem';
 import Icon from '../common/Icon.vue';
 
-const { showToast, storeAdminPhoto, updateUserPhoto, syncProfileToBackend } = useGlassesSystem();
+const { showToast, storeAdminPhoto, storeAdminProfile, updateAdminProfile, updateUserPhoto } = useGlassesSystem();
+
+// Local form draft state (edits remain in draft until Save Profile is clicked)
+const profile = ref({ ...storeAdminProfile.value });
+
+watch(storeAdminProfile, (newVal) => {
+  profile.value = { ...newVal };
+}, { deep: true });
 
 const userPhoto = storeAdminPhoto;
 
@@ -284,23 +291,6 @@ const removePhoto = () => {
   showToast('Photo Removed', 'Profile photo has been removed.', 'info');
 };
 
-const getInitialProfile = () => {
-  const defaults = {
-    name: 'System B Store Admin',
-    title: 'Store Admin Manager',
-    email: 'admin@gmail.com',
-    phone: '',
-  };
-  if (typeof window === 'undefined') return defaults;
-  try {
-    const saved = localStorage.getItem('glasses_admin_profile');
-    if (saved) return JSON.parse(saved);
-  } catch (e) {}
-  return defaults;
-};
-
-const profile = ref(getInitialProfile());
-
 const security = ref({
   currentPwd: '',
   newPwd: '',
@@ -308,9 +298,8 @@ const security = ref({
 });
 
 const saveProfile = async () => {
-  localStorage.setItem('glasses_admin_profile', JSON.stringify(profile.value));
-  await syncProfileToBackend('admin@gmail.com', storeAdminPhoto.value);
-  showToast('Profile Saved', 'Store Admin profile saved to MySQL database successfully.', 'success');
+  await updateAdminProfile('admin', profile.value);
+  showToast('Profile Saved', 'Store Admin profile updated dynamically and synced to database.', 'success');
 };
 
 const changePassword = () => {

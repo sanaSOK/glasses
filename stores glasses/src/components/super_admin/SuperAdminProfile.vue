@@ -16,9 +16,9 @@
         </div>
 
         <div class="sap-identity">
-          <div class="sap-role-badge">👑 Super Admin Executive</div>
-          <h2>Super Admin Executive</h2>
-          <span class="sap-email">superadmin@gmail.com</span>
+          <div class="sap-role-badge">👑 {{ superAdminProfile.title || 'Super Admin Executive' }}</div>
+          <h2>{{ superAdminProfile.name }}</h2>
+          <span class="sap-email">{{ superAdminProfile.email }}</span>
         </div>
       </div>
 
@@ -242,11 +242,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useGlassesSystem } from '../../composables/useGlassesSystem';
 import Icon from '../common/Icon.vue';
 
-const { showToast, superAdminPhoto, updateUserPhoto, syncProfileToBackend } = useGlassesSystem();
+const { showToast, superAdminPhoto, superAdminProfile, updateAdminProfile, updateUserPhoto } = useGlassesSystem();
+
+// Local form draft state (edits remain in draft until Save Profile is clicked)
+const profile = ref({ ...superAdminProfile.value });
+
+watch(superAdminProfile, (newVal) => {
+  profile.value = { ...newVal };
+}, { deep: true });
 
 const userPhoto = superAdminPhoto;
 
@@ -279,23 +286,6 @@ const removePhoto = () => {
   showToast('Photo Removed', 'Profile photo has been removed.', 'info');
 };
 
-const getInitialProfile = () => {
-  const defaults = {
-    name: 'Super Admin Executive',
-    title: 'Enterprise Chief Executive',
-    email: 'superadmin@gmail.com',
-    phone: '+855 12 999 888',
-  };
-  if (typeof window === 'undefined') return defaults;
-  try {
-    const saved = localStorage.getItem('glasses_super_profile');
-    if (saved) return JSON.parse(saved);
-  } catch (e) {}
-  return defaults;
-};
-
-const profile = ref(getInitialProfile());
-
 const security = ref({
   currentPwd: '',
   newPwd: '',
@@ -303,9 +293,8 @@ const security = ref({
 });
 
 const saveProfile = async () => {
-  localStorage.setItem('glasses_super_profile', JSON.stringify(profile.value));
-  await syncProfileToBackend('superadmin@gmail.com', superAdminPhoto.value);
-  showToast('Profile Saved', 'Super Admin profile saved to MySQL database successfully.', 'success');
+  await updateAdminProfile('super-admin', profile.value);
+  showToast('Profile Saved', 'Super Admin profile updated dynamically and synced to database.', 'success');
 };
 
 const changePassword = () => {

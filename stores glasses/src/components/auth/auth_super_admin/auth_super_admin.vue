@@ -33,21 +33,21 @@
         <!-- Form Body -->
         <form @submit.prevent="handleLogin" class="auth-form">
           <div class="form-group">
-            <label class="form-label required">Gmail Address</label>
+            <label class="form-label required">Username or Phone:</label>
             <div class="input-icon-group">
               <Icon name="user" size="18" color="#64748b" class="icon-left" />
               <input 
-                type="email" 
-                v-model="email" 
+                type="text" 
+                v-model="usernameOrPhone" 
                 class="form-input with-left-icon" 
-                placeholder="superadmin@gmail.com" 
+                placeholder="superadmin or 012345678" 
                 required 
               />
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label required">Password</label>
+            <label class="form-label required">Password :</label>
             <div class="input-icon-group">
               <Icon name="lock" size="18" color="#64748b" class="icon-left" />
               <input 
@@ -94,14 +94,14 @@ const emit = defineEmits(['close', 'success']);
 
 const { loginWithGmail } = useGlassesSystem();
 
-const email = ref('superadmin@gmail.com');
+const usernameOrPhone = ref('superadmin');
 const password = ref('password123');
 const showPassword = ref(false);
 const isLoading = ref(false);
 const error = ref('');
 
 const useDemoSuperAdmin = () => {
-  email.value = 'superadmin@gmail.com';
+  usernameOrPhone.value = 'superadmin';
   password.value = 'password123';
 };
 
@@ -109,14 +109,14 @@ const handleLogin = async () => {
   isLoading.value = true;
   error.value = '';
 
-  const result = await loginWithGmail(email.value, password.value);
+  const result = await loginWithGmail(usernameOrPhone.value, password.value);
   isLoading.value = false;
 
   if (result.success) {
     emit('success');
     emit('close');
   } else {
-    error.value = result.message || 'Super Admin login failed. Check email & password.';
+    error.value = result.message || 'Super Admin login failed. Check username/phone & password.';
   }
 };
 </script>

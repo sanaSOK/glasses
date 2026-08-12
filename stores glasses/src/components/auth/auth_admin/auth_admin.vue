@@ -51,21 +51,21 @@
         <!-- Form Body -->
         <form @submit.prevent="handleLogin" class="auth-form">
           <div class="form-group">
-            <label class="form-label required">Gmail Address</label>
+            <label class="form-label required">Username or Phone:</label>
             <div class="input-icon-group">
               <Icon name="user" size="18" color="#64748b" class="icon-left" />
               <input 
-                type="email" 
-                v-model="email" 
+                type="text" 
+                v-model="usernameOrPhone" 
                 class="form-input with-left-icon" 
-                placeholder="optometrist@gmail.com" 
+                placeholder="optometrist or 098765432" 
                 required 
               />
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label required">Password</label>
+            <label class="form-label required">Password :</label>
             <div class="input-icon-group">
               <Icon name="lock" size="18" color="#64748b" class="icon-left" />
               <input 
@@ -113,7 +113,7 @@ const emit = defineEmits(['close', 'success']);
 const { loginWithGmail, activeStore } = useGlassesSystem();
 
 const selectedStore = ref<'A' | 'B'>('B');
-const email = ref('optometrist@gmail.com');
+const usernameOrPhone = ref('optometrist');
 const password = ref('password123');
 const showPassword = ref(false);
 const isLoading = ref(false);
@@ -121,7 +121,7 @@ const error = ref('');
 
 const useDemoAdmin = (store: 'A' | 'B') => {
   selectedStore.value = store;
-  email.value = store === 'A' ? 'luxuryadmin@gmail.com' : 'optometrist@gmail.com';
+  usernameOrPhone.value = store === 'A' ? 'luxuryadmin' : 'optometrist';
   password.value = 'password123';
 };
 
@@ -129,7 +129,7 @@ const handleLogin = async () => {
   isLoading.value = true;
   error.value = '';
 
-  const result = await loginWithGmail(email.value, password.value);
+  const result = await loginWithGmail(usernameOrPhone.value, password.value);
   isLoading.value = false;
 
   if (result.success) {

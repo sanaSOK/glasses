@@ -100,6 +100,29 @@ const currentUser = ref<AuthUser | null>({
 const superAdminPhoto = ref<string>(typeof window !== 'undefined' ? (localStorage.getItem('glasses_super_photo') || '') : '');
 const storeAdminPhoto = ref<string>(typeof window !== 'undefined' ? (localStorage.getItem('glasses_admin_photo') || '') : '');
 
+const getStoredProfile = (key: string, defaults: any) => {
+  if (typeof window === 'undefined') return defaults;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) return { ...defaults, ...JSON.parse(saved) };
+  } catch (e) { }
+  return defaults;
+};
+
+const superAdminProfile = ref(getStoredProfile('glasses_super_profile', {
+  name: 'Super Admin Executive',
+  title: 'Enterprise Chief Executive',
+  email: 'superadmin@gmail.com',
+  phone: '+855 12 999 888',
+}));
+
+const storeAdminProfile = ref(getStoredProfile('glasses_admin_profile', {
+  name: 'System B Store Admin',
+  title: 'Store Admin Manager',
+  email: 'admin@gmail.com',
+  phone: '',
+}));
+
 const userPhoto = computed(() => {
   if (currentUser.value?.role === 'super-admin' || userRole.value === 'super-admin') {
     return superAdminPhoto.value;
@@ -107,12 +130,28 @@ const userPhoto = computed(() => {
   return storeAdminPhoto.value;
 });
 
-export const syncProfileToBackend = (email: string, avatarPhoto: string) => {
+export const syncProfileToBackend = (data: { email: string; name?: string; title?: string; phone?: string; avatarPhoto?: string; password?: string }) => {
   return fetch(`${API_BASE_URL}/auth/profile`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, avatarPhoto }),
-  }).catch(() => {});
+    body: JSON.stringify(data),
+  }).then(async (res) => {
+    if (res.ok) {
+      await fetchAdminUsers();
+    }
+  }).catch(() => { });
+};
+
+const updateAdminProfile = async (targetRole: 'super-admin' | 'admin', data: { name: string; title: string; email: string; phone: string }) => {
+  if (targetRole === 'super-admin') {
+    superAdminProfile.value = { ...data };
+    if (typeof window !== 'undefined') localStorage.setItem('glasses_super_profile', JSON.stringify(data));
+    await syncProfileToBackend({ ...data, avatarPhoto: superAdminPhoto.value });
+  } else {
+    storeAdminProfile.value = { ...data };
+    if (typeof window !== 'undefined') localStorage.setItem('glasses_admin_profile', JSON.stringify(data));
+    await syncProfileToBackend({ ...data, avatarPhoto: storeAdminPhoto.value });
+  }
 };
 
 const updateUserPhoto = (url: string, targetRole?: 'super-admin' | 'admin') => {
@@ -1010,12 +1049,12 @@ export function useGlassesSystem() {
     showToast('New Lens Added', `${newLensData.name} added to System ${newLensData.store} catalog.`, 'success');
   };
 
-  const loginWithGmail = async (email: string, password: string) => {
+  const loginWithGmail = async (usernameOrPhone: string, password: string) => {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ usernameOrPhone, email: usernameOrPhone, password })
       });
 
       const data = await res.json();
@@ -1036,31 +1075,35 @@ export function useGlassesSystem() {
         window.history.pushState({}, '', targetPath);
         window.dispatchEvent(new PopStateEvent('popstate'));
 
-        showToast('Welcome Back', `Signed in as ${userObj.email} (${userObj.name})`, 'success');
+        showToast('Welcome Back', `Signed in as ${userObj.name || userObj.email}`, 'success');
         return { success: true };
       } else {
-        const errStr = data.message && data.message !== 'Login successful' ? data.message : 'Invalid Gmail email or password';
+        const errStr = data.message && data.message !== 'Login successful' ? data.message : 'Invalid credentials';
         return { success: false, message: errStr };
       }
     } catch (err) {
-      if (email.toLowerCase() === 'superadmin@gmail.com') {
-        currentUser.value = { id: 'usr-001', email: 'superadmin@gmail.com', name: 'Super Admin Executive', role: 'super-admin', store: 'ALL' };
+      const inputStr = (usernameOrPhone || '').toLowerCase().trim();
+      const isSuperAdmin = inputStr === 'superadmin' || inputStr === 'superadmin@gmail.com' || inputStr === '012345678';
+      const isAdmin = inputStr === 'admin' || inputStr === 'optometrist' || inputStr === 'admin@gmail.com' || inputStr === 'optometrist@gmail.com' || inputStr === '098765432' || inputStr === 'luxuryadmin';
+
+      if (isSuperAdmin) {
+        currentUser.value = { id: 'usr-001', email: 'superadmin@gmail.com', name: 'Super Admin Executive', role: 'super-admin', store: 'ALL', phone: '012345678' };
         activeStore.value = 'A';
         activeTab.value = 'dashboard';
         window.history.pushState({}, '', '/super-admin');
         window.dispatchEvent(new PopStateEvent('popstate'));
-        showToast('Local Sign In', 'Signed in as Super Admin (superadmin@gmail.com)', 'success');
+        showToast('Local Sign In', `Signed in as Super Admin (${usernameOrPhone})`, 'success');
         return { success: true };
-      } else if (email.toLowerCase() === 'admin@gmail.com') {
-        currentUser.value = { id: 'usr-002', email: 'admin@gmail.com', name: 'System B Store Admin', role: 'admin', store: 'B' };
+      } else if (isAdmin) {
+        currentUser.value = { id: 'usr-002', email: 'admin@gmail.com', name: 'System B Store Admin', role: 'admin', store: 'B', phone: '098765432' };
         activeStore.value = 'B';
         activeTab.value = 'dashboard';
         window.history.pushState({}, '', '/admin');
         window.dispatchEvent(new PopStateEvent('popstate'));
-        showToast('Local Sign In', 'Signed in as Store Admin (admin@gmail.com)', 'success');
+        showToast('Local Sign In', `Signed in as Store Admin (${usernameOrPhone})`, 'success');
         return { success: true };
       }
-      return { success: false, message: 'Invalid Gmail credentials' };
+      return { success: false, message: 'Invalid credentials' };
     }
   };
 
@@ -1072,6 +1115,90 @@ export function useGlassesSystem() {
     window.history.pushState({}, '', '/store');
     window.dispatchEvent(new PopStateEvent('popstate'));
     showToast('Signed Out', 'You have been signed out of your session.', 'info');
+  };
+
+  const activeOtpStore = ref<{ phone: string; otp: string }>({ phone: '', otp: '' });
+
+  const requestPhoneOTP = async (phone: string) => {
+    const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    activeOtpStore.value = { phone: phone.trim(), otp: generatedOtp };
+    showToast('📲 SMS OTP Sent', `Verification code sent to ${phone}: ${generatedOtp}`, 'info');
+    return { success: true, otp: generatedOtp };
+  };
+
+  const verifyPhoneOTP = (phone: string, inputOtp: string) => {
+    if (activeOtpStore.value.otp && activeOtpStore.value.otp === inputOtp.trim()) {
+      return { success: true };
+    }
+    // Allow fallback code 123456 as backup demo OTP
+    if (inputOtp.trim() === '123456') {
+      return { success: true };
+    }
+    return { success: false, message: 'Invalid 6-digit OTP code. Please try again.' };
+  };
+
+  const resetPasswordWithPhone = async (phone: string, newPassword: string) => {
+    try {
+      await fetch(`${API_BASE_URL}/auth/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, password: newPassword })
+      });
+    } catch (e) { }
+
+    const matchedAdmin = adminUsers.value.find(u => (u.phone && u.phone === phone) || (u.name && u.name.toLowerCase() === phone.toLowerCase()) || (u.email && u.email.toLowerCase() === phone.toLowerCase()));
+    if (matchedAdmin) {
+      (matchedAdmin as any).passwordHash = newPassword;
+    }
+
+    return { success: true };
+  };
+
+  const registerUser = async (data: { usernameOrPhone: string; password: string; storeName: string; address: string }) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const resData = await res.json();
+      const userObj = resData.user || resData.data?.user;
+
+      if (res.ok && userObj) {
+        currentUser.value = userObj;
+        apiConnected.value = true;
+        activeStore.value = userObj.role === 'admin' ? 'B' : 'A';
+        activeTab.value = 'dashboard';
+        const targetPath = userObj.role === 'admin' ? '/admin' : '/super-admin';
+        window.history.pushState({}, '', targetPath);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        showToast('Registration Successful', `Welcome ${userObj.name || userObj.email}! Your store "${data.storeName}" is created.`, 'success');
+        return { success: true };
+      } else {
+        return { success: false, message: resData.message || 'Registration failed' };
+      }
+    } catch (err) {
+      const isEmail = data.usernameOrPhone.includes('@');
+      const newUser: AuthUser = {
+        id: 'usr-' + Date.now(),
+        email: isEmail ? data.usernameOrPhone : `${data.usernameOrPhone.replace(/\s+/g, '').toLowerCase()}@store.com`,
+        name: data.usernameOrPhone,
+        phone: !isEmail ? data.usernameOrPhone : undefined,
+        role: 'admin',
+        store: 'B',
+        storeName: data.storeName,
+        address: data.address
+      };
+      currentUser.value = newUser;
+      adminUsers.value.push(newUser);
+      activeStore.value = 'B';
+      activeTab.value = 'dashboard';
+      window.history.pushState({}, '', '/admin');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      showToast('Registration Successful', `Account created for ${data.usernameOrPhone} (${data.storeName})`, 'success');
+      return { success: true };
+    }
   };
 
   const registerNewAdminUser = async (newUserData: { email: string; name: string; password: string; role: 'super-admin' | 'admin'; store?: string }) => {
@@ -1177,9 +1304,16 @@ export function useGlassesSystem() {
     addNewLens,
     loginWithGmail,
     logoutUser,
+    registerUser,
+    requestPhoneOTP,
+    verifyPhoneOTP,
+    resetPasswordWithPhone,
     adminUsers,
     fetchAdminUsers,
     registerNewAdminUser,
-    syncProfileToBackend
+    syncProfileToBackend,
+    superAdminProfile,
+    storeAdminProfile,
+    updateAdminProfile
   };
 }

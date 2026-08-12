@@ -12,19 +12,29 @@ export class AuthAdminService {
   ) {}
 
   async loginAdmin(dto: LoginDto) {
+    const input = (dto.usernameOrPhone || dto.email || '').trim().toLowerCase();
     let user: UserEntity | null = null;
     try {
-      user = await this.userRepository.findOne({ where: { email: dto.email.toLowerCase() } });
-    } catch (e) {
-      if (dto.email.toLowerCase() === 'admin@gmail.com' || dto.email.toLowerCase() === 'optometrist@gmail.com') {
+      user = await this.userRepository.findOne({
+        where: [
+          { email: input },
+          { name: input },
+          { phone: input },
+        ],
+      });
+    } catch (e) {}
+
+    if (!user) {
+      if (input === 'admin@gmail.com' || input === 'optometrist@gmail.com' || input === 'optometrist' || input === 'admin' || input === '098765432') {
         user = {
           id: 'usr-002',
-          email: dto.email.toLowerCase(),
+          email: 'admin@gmail.com',
           name: 'Store Admin',
           passwordHash: 'password123',
           role: 'admin',
           store: 'B',
           isActive: true,
+          phone: '098765432',
         };
       }
     }
@@ -34,7 +44,7 @@ export class AuthAdminService {
     }
 
     if (user.passwordHash && user.passwordHash !== dto.password) {
-      throw new UnauthorizedException('Invalid Gmail email or password');
+      throw new UnauthorizedException('Invalid username, phone number or password');
     }
 
     return {
