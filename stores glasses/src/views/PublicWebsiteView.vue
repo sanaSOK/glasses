@@ -19,8 +19,8 @@
           <button class="nav-link" @click="scrollToSection('hero')">
             {{ t('home') }}
           </button>
-          <button class="nav-link" @click="scrollToSection('catalog')">
-            {{ t('collections') }}
+          <button class="nav-link" @click="scrollToSection('connections')">
+            Connections
           </button>
           <button class="nav-link" @click="scrollToSection('customizer')">
             {{ t('configurators') }}
@@ -28,7 +28,7 @@
           <button class="nav-link" @click="scrollToSection('stores')">
             {{ t('about') }}
           </button>
-          <button class="nav-link nav-store-link" @click="openGoogleMaps" title="Open Store Location & Contacts in Google Maps">
+          <button class="nav-link nav-store-link" @click="scrollToSection('footer')" title="Scroll to Contacts & Footer">
             <Icon name="map-pin-circle" size="18" color="#06b6d4" />
             <span>{{ t('contacts') }}</span>
           </button>
@@ -104,102 +104,53 @@
       <div class="hero-fullscreen-content">
         <h1 class="hero-serif-title">{{ t('heroTitle') }}</h1>
         <p class="hero-serif-sub">{{ t('heroSub') }}</p>
-        <button class="btn-shop-collection" @click="scrollToSection('catalog')">
-          {{ t('shopCollection') }}
+        <button class="btn-shop-connection" @click="scrollToSection('connections')">
+          View Store Connections
         </button>
       </div>
     </section>
 
-    <!-- Catalog Section -->
-    <section id="catalog" class="catalog-section">
-      <div class="section-header">
-        <div>
-          <span class="section-subtitle">{{ t('catalogSubtitle') }}</span>
-          <h2 class="section-title">{{ t('catalogTitle') }}</h2>
-        </div>
-
-        <!-- System Store Filters -->
-        <div class="store-filter-pills">
-          <button 
-            class="pill-btn" 
-            :class="{ active: selectedCategory === 'ALL' }" 
-            @click="selectedCategory = 'ALL'"
-          >
-            All Eyewear (All Systems) ({{ frames.length }})
-          </button>
-
-          <button 
-            v-for="storeName in availableStoreSystems" 
-            :key="storeName"
-            class="pill-btn" 
-            :class="{ 
-              active: selectedCategory === storeName, 
-              'pill-a': storeName === 'A', 
-              'pill-b': storeName === 'B' 
-            }" 
-            @click="selectedCategory = storeName"
-          >
-            <span v-if="storeName === 'A'" class="pill-content">
-              <Icon name="crown" size="14" color="#06b6d4" />
-              <span>System A Luxury ({{ getStoreFrameCount('A') }})</span>
-            </span>
-            <span v-else-if="storeName === 'B'" class="pill-content">
-              <Icon name="shield" size="14" color="#c084fc" />
-              <span>System B Smart AR ({{ getStoreFrameCount('B') }})</span>
-            </span>
-            <span v-else class="pill-content">
-              <Icon name="store" size="14" />
-              <span>System {{ storeName }} ({{ getStoreFrameCount(storeName) }})</span>
-            </span>
-          </button>
-        </div>
+    <!-- Connections Section: Real Database Admin Profiles -->
+    <section id="connections" class="connections-section">
+      <div class="section-header center">
+        <span class="section-subtitle">STORE CONNECTIONS</span>
+        <h2 class="section-title">Verified Store Admin Profiles</h2>
+        <p class="section-desc">Connected live with active admin accounts from MySQL database table `admins`</p>
       </div>
 
-      <!-- Product Cards Grid -->
-      <div class="products-grid">
+      <div class="admin-profiles-grid">
         <div 
-          v-for="frame in displayFrames" 
-          :key="frame.id" 
-          class="glass-panel product-card"
+          v-for="adm in adminUsers" 
+          :key="adm.id" 
+          class="glass-panel admin-profile-card"
+          :class="adm.role === 'super-admin' ? 'card-super' : 'card-admin'"
         >
-          <div class="product-header">
-            <span class="p-store-tag" :class="frame.store === 'A' ? 'p-a' : 'p-b'">
-              System {{ frame.store }}
-            </span>
-            <span class="p-stock-tag" :class="frame.stock <= frame.minStockAlert ? 's-low' : 's-ok'">
-              {{ frame.stock <= frame.minStockAlert ? `Low Stock (${frame.stock})` : `In Stock (${frame.stock})` }}
-            </span>
-          </div>
-
-          <div class="product-img-box">
-            <img :src="frame.imageUrl" :alt="frame.name" class="p-img" @error="handleImgError" />
-            <div v-if="frame.smartTechEnabled" class="p-smart-badge">
-              <Icon name="cpu" size="14" color="#a855f7" />
-              <span>Smart AR</span>
+          <div class="adm-card-top">
+            <img v-if="adm.avatarPhoto" :src="adm.avatarPhoto" class="adm-avatar-img" alt="Admin Photo" />
+            <div v-else class="adm-avatar-circle" :class="adm.role === 'super-admin' ? 'av-super' : 'av-admin'">
+              {{ (adm.name || adm.email).charAt(0).toUpperCase() }}
+            </div>
+            <div class="adm-header-info">
+              <span class="adm-role-chip" :class="adm.role === 'super-admin' ? 'chip-super' : 'chip-admin'">
+                {{ adm.role === 'super-admin' ? '👑 Super Admin' : '🛡️ Store Admin' }}
+              </span>
+              <h3 class="adm-name">{{ adm.name || 'Store Manager' }}</h3>
+              <span class="adm-email">{{ adm.email }}</span>
             </div>
           </div>
 
-          <div class="product-body">
-            <div class="p-title-row">
-              <h3 class="p-name">{{ frame.name }}</h3>
-              <span class="p-price">${{ frame.price }}</span>
+          <div class="adm-card-details">
+            <div class="adm-detail-item">
+              <span class="lbl">Assigned Store:</span>
+              <span class="val cyan">Store {{ adm.store || 'B' }}</span>
             </div>
-            <span class="p-code">{{ frame.code }}</span>
-
-            <div class="p-specs-tags">
-              <span class="spec-chip">{{ frame.material }}</span>
-              <span class="spec-chip">{{ frame.rim }}</span>
-              <span class="spec-chip">{{ frame.weightGrams }}g</span>
+            <div class="adm-detail-item" v-if="adm.phone">
+              <span class="lbl">Contact Phone:</span>
+              <span class="val">{{ adm.phone }}</span>
             </div>
-
-            <div class="product-card-footer">
-              <div class="p-rating-row">
-                <span class="p-rating">★ {{ frame.rating || 4.9 }} ({{ frame.salesCount || 0 }} sold)</span>
-              </div>
-              <button class="btn-order-prescription" @click="$emit('open-order-modal')">
-                <Icon name="plus" size="16" />
-                <span>{{ t('orderPrescription') }}</span>
-              </button>
+            <div class="adm-detail-item">
+              <span class="lbl">Store Location:</span>
+              <span class="val location-val">📍 {{ adm.address || (adm.role === 'super-admin' ? 'BANBAN SKY BAR, Phnom Penh' : 'Phnom Penh, Cambodia') }}</span>
             </div>
           </div>
         </div>
@@ -220,33 +171,11 @@
 
     <!-- Store Locations Section -->
     <section id="stores" class="stores-section">
-      <div class="section-header center">
-        <span class="section-subtitle">VISIT OUR STORES</span>
-        <h2 class="section-title">Flagship Stores & Service Hubs</h2>
-      </div>
-
-      <div class="stores-grid">
-        <div class="glass-panel store-location-card card-a">
-          <div class="s-card-top">
-            <Icon name="map-pin-circle" size="26" color="#06b6d4" />
-            <h3>BANBAN SKY BAR Flagship Optics</h3>
-          </div>
-          <p class="s-address">11.5791972, 104.8706526 (BANBAN SKY BAR, Phnom Penh)</p>
-          <div class="s-features-list">
-            <span>• Bespoke Titanium & Wood Optics</span>
-            <span>• On-Site Doctor Optometrist Exam</span>
-            <span>• 1-on-1 Luxury Fitting Suite</span>
-          </div>
-          <button class="btn-visit-store" @click="openGoogleMaps">
-            <Icon name="map-pin-circle" size="18" />
-            <span>Open Location in Google Maps</span>
-          </button>
-        </div>
-      </div>
+      <StoreMapComponent />
     </section>
 
     <!-- Animated Public Footer Area -->
-    <footer class="new_footer_area bg_color glass-panel">
+    <footer id="footer" class="new_footer_area bg_color glass-panel">
       <div class="new_footer_top">
         <div class="footer-container">
           <div class="footer-grid">
@@ -301,7 +230,7 @@
                 <h3 class="f-title">Quick Links</h3>
                 <ul class="f_list">
                   <li><a href="#hero" @click.prevent="scrollToSection('hero')">Home</a></li>
-                  <li><a href="#catalog" @click.prevent="scrollToSection('catalog')">Collections</a></li>
+                  <li><a href="#connections" @click.prevent="scrollToSection('connections')">Connections</a></li>
                   <li><a href="#customizer" @click.prevent="scrollToSection('customizer')">Configurators</a></li>
                   <li><a href="#stores" @click.prevent="scrollToSection('stores')">About</a></li>
                   <li><a href="#" @click.prevent="openGoogleMaps">Contacts</a></li>
@@ -388,11 +317,14 @@ import { useGlassesSystem } from '../composables/useGlassesSystem';
 import { useRouter } from '../router';
 import Icon from '../components/common/Icon.vue';
 import FrameConfigurator from '../components/frames/FrameConfigurator.vue';
+import StoreMapComponent from '../components/stores/StoreMapComponent.vue';
 
 defineEmits(['open-order-modal', 'open-login-modal', 'open-signup-modal']);
 
 const { 
   frames, 
+  adminUsers,
+  fetchAdminUsers,
   theme, 
   toggleTheme, 
   currentLang,
@@ -440,6 +372,7 @@ const handleImgError = (event: Event) => {
 
 onMounted(() => {
   startBgTimer();
+  fetchAdminUsers();
 });
 
 onUnmounted(() => {
@@ -469,7 +402,13 @@ const filterStore = (store: string) => {
 };
 
 const scrollToSection = (id: string) => {
-  const el = document.getElementById(id);
+  let targetId = id;
+  if (id === 'catalog' || id === 'connection') {
+    targetId = 'connections';
+  } else if (id === 'contacts' || id === 'contact') {
+    targetId = 'footer';
+  }
+  const el = document.getElementById(targetId) || document.getElementById(id);
   if (el) {
     el.scrollIntoView({ behavior: 'smooth' });
   }
@@ -849,7 +788,7 @@ const goToAdminPortal = () => {
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
 }
 
-.btn-shop-collection {
+.btn-shop-connection {
   margin-top: 14px;
   padding: 16px 40px;
   border-radius: 99px;
@@ -863,7 +802,7 @@ const goToAdminPortal = () => {
   transition: all 0.25s ease;
 }
 
-.btn-shop-collection:hover {
+.btn-shop-connection:hover {
   transform: translateY(-3px) scale(1.03);
   box-shadow: 0 12px 36px rgba(255, 255, 255, 0.35);
   background: #f8fafc;
@@ -1197,6 +1136,139 @@ const goToAdminPortal = () => {
   font-size: 1.02rem;
   font-weight: 800;
   line-height: 1.25;
+}
+
+/* Connections Section: Admin Profiles */
+.connections-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.admin-profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.admin-profile-card {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  &.card-super {
+    border-left: 4px solid var(--system-a-color);
+  }
+  &.card-admin {
+    border-left: 4px solid #c084fc;
+  }
+}
+
+.adm-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.adm-avatar-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &.av-super {
+    background: var(--system-a-gradient);
+    box-shadow: 0 0 16px rgba(6, 182, 212, 0.4);
+  }
+  &.av-admin {
+    background: linear-gradient(135deg, #c084fc, #8b5cf6);
+    box-shadow: 0 0 16px rgba(192, 132, 252, 0.4);
+  }
+}
+
+.adm-avatar-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(6, 182, 212, 0.5);
+  flex-shrink: 0;
+}
+
+.adm-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.adm-role-chip {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  width: fit-content;
+
+  &.chip-super {
+    background: rgba(6, 182, 212, 0.15);
+    color: #06b6d4;
+    border: 1px solid rgba(6, 182, 212, 0.3);
+  }
+  &.chip-admin {
+    background: rgba(192, 132, 252, 0.15);
+    color: #c084fc;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+  }
+}
+
+.adm-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.adm-email {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.adm-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-input);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.adm-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+
+  .lbl { color: var(--text-muted); }
+  .val { font-weight: 700; &.cyan { color: #06b6d4; } }
+  .location-val { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 .p-price {

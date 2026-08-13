@@ -2,24 +2,19 @@ import { ref, computed } from 'vue';
 
 // Read initial route path from browser location or saved localStorage
 const getInitialPath = (): string => {
-  if (typeof window === 'undefined') return '/super-admin';
+  if (typeof window === 'undefined') return '/';
   const urlPath = window.location.pathname;
-  if (urlPath && urlPath !== '/') {
+  if (urlPath) {
     localStorage.setItem('glasses_current_path', urlPath);
     return urlPath;
   }
   const stored = localStorage.getItem('glasses_current_path');
-  return stored || '/super-admin';
+  return stored || '/';
 };
 
 const currentPath = ref(getInitialPath());
 
 if (typeof window !== 'undefined') {
-  // Sync URL bar on load if staying on stored portal path
-  if (window.location.pathname === '/' && currentPath.value && currentPath.value !== '/') {
-    window.history.replaceState({}, '', currentPath.value);
-  }
-
   window.addEventListener('popstate', () => {
     currentPath.value = window.location.pathname;
     localStorage.setItem('glasses_current_path', window.location.pathname);
@@ -55,6 +50,7 @@ export function useRouter() {
   );
 
   const isPublicWebsite = computed(() =>
+    currentPath.value === '/' ||
     currentPath.value === '/store' ||
     currentPath.value === '/public'
   );

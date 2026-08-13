@@ -30,6 +30,16 @@
         <span class="badge-text">Sync DB</span>
       </button>
 
+      <!-- Cart Icon Button -->
+      <button 
+        class="cart-btn" 
+        @click="handleCartClick" 
+        title="View Cart & Orders"
+      >
+        <Icon name="shopping-cart" size="20" />
+        <span v-if="pendingOrdersCount > 0" class="cart-badge">{{ pendingOrdersCount }}</span>
+      </button>
+
       <!-- Quick Action Buttons (Store Admin only) -->
       <button 
         v-if="userRole === 'admin'"
@@ -184,9 +194,11 @@ import Icon from './Icon.vue';
 defineEmits(['open-order-modal', 'open-transfer-modal', 'open-login-modal', 'open-signup-modal']);
 
 const { 
+  activeTab,
   activeStore, 
   userRole, 
   currentUser,
+  filteredOrders,
   userPhoto,
   superAdminPhoto,
   storeAdminPhoto,
@@ -204,6 +216,13 @@ const {
 const { isSuperAdmin, isStoreAdmin } = useRouter();
 
 const profileOpen = ref(false);
+
+const pendingOrdersCount = computed(() => filteredOrders.value.filter(o => o.stage !== 'Delivered').length);
+
+const handleCartClick = () => {
+  activeTab.value = 'orders';
+  showToast('Cart & Orders', `Opened active orders list (${pendingOrdersCount.value} pending)`, 'info');
+};
 
 const superAdminName = computed(() => superAdminProfile.value?.name || 'Super Admin Executive');
 const storeAdminName = computed(() => storeAdminProfile.value?.name || 'System B Store Admin');
@@ -343,6 +362,47 @@ const navThemeClass = computed(() => {
     background: rgba(16, 185, 129, 0.25);
     transform: translateY(-1px);
   }
+}
+
+.cart-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    background: rgba(6, 182, 212, 0.15);
+    border-color: #06b6d4;
+    color: #06b6d4;
+    transform: translateY(-1px);
+  }
+}
+
+.cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #06b6d4, #3b82f6);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
 }
 
 .pulse-green {

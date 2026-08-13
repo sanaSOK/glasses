@@ -1,35 +1,36 @@
 <template>
   <div class="orders-container">
-    <!-- Header Summary Bar -->
-    <div class="glass-panel summary-bar">
-      <div class="summary-item">
-        <Icon name="eye" size="20" color="#06b6d4" />
+    <!-- Header Summary Grid (3 Separate Glass Box Cards) -->
+    <div class="summary-cards-grid">
+      <div class="glass-panel summary-card">
+        <div class="summary-icon-box cyan">
+          <Icon name="eye" size="22" color="#06b6d4" />
+        </div>
         <div>
           <span class="label">Total Orders</span>
           <h4 class="val">{{ filteredOrders.length }} Active</h4>
         </div>
       </div>
 
-      <div class="summary-item">
-        <Icon name="clock" size="20" color="#f59e0b" />
+      <div class="glass-panel summary-card">
+        <div class="summary-icon-box amber">
+          <Icon name="clock" size="22" color="#f59e0b" />
+        </div>
         <div>
           <span class="label">In Lens Edging & Coating</span>
           <h4 class="val">{{ inProductionCount }} Orders</h4>
         </div>
       </div>
 
-      <div class="summary-item">
-        <Icon name="check-circle" size="20" color="#10b981" />
+      <div class="glass-panel summary-card">
+        <div class="summary-icon-box green">
+          <Icon name="check-circle" size="22" color="#10b981" />
+        </div>
         <div>
           <span class="label">Ready for Pickup</span>
           <h4 class="val">{{ readyForPickupCount }} Orders</h4>
         </div>
       </div>
-
-      <button v-if="userRole === 'admin'" class="btn-primary btn-sm" @click="$emit('open-order-modal')">
-        <Icon name="plus" size="16" />
-        <span>Add Prescription Order</span>
-      </button>
     </div>
 
     <!-- Orders Pipeline List -->
@@ -199,27 +200,54 @@ const getNextStage = (currentStage: OrderStage): OrderStage | null => {
   gap: 20px;
 }
 
-.summary-bar {
-  padding: 16px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
+.summary-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
 
-.summary-item {
+.summary-card {
+  padding: 18px 24px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  border-radius: var(--radius-lg);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
 
   .label {
     font-size: 0.75rem;
     color: var(--text-muted);
+    font-weight: 600;
   }
   .val {
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+}
+
+.summary-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &.cyan  { background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.3); }
+  &.amber { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); }
+  &.green { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); }
+}
+
+@media (max-width: 900px) {
+  .summary-cards-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   }
 }
 

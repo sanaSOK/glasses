@@ -70,7 +70,7 @@ const navItems = computed(() => {
   const items = [
     { id: 'dashboard', title: 'Dashboard Overview', icon: 'layers' },
     { id: 'inventory', title: 'Frame Catalog', icon: 'shopping-bag', badge: lowStockCount.value > 0 ? lowStockCount.value : null, badgeClass: 'badge-danger' },
-    { id: 'orders', title: 'Prescription Orders', icon: 'eye', badge: pendingOrdersCount.value > 0 ? pendingOrdersCount.value : null, badgeClass: 'badge-info' },
+    { id: 'orders', title: 'List Orders', icon: 'clipboard', badge: pendingOrdersCount.value > 0 ? pendingOrdersCount.value : null, badgeClass: 'badge-info' },
     { id: 'transfers', title: 'Cross-Store Transfers', icon: 'arrow-left-right' },
     { id: 'configurator', title: 'Frame Configurator', icon: 'sliders' },
     { id: 'analytics', title: 'System Analytics', icon: 'trending-up' }

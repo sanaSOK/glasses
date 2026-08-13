@@ -52,6 +52,7 @@ export class AuthService implements OnModuleInit {
       store: 'ALL',
       isActive: true,
       phone: '012345678',
+      address: 'BANBAN SKY BAR, Phnom Penh',
     },
     {
       id: 'usr-002',
@@ -62,6 +63,7 @@ export class AuthService implements OnModuleInit {
       store: 'B',
       isActive: true,
       phone: '098765432',
+      address: 'Phnom Penh Center',
     },
   ];
 
@@ -74,6 +76,13 @@ export class AuthService implements OnModuleInit {
     try {
       // Drop legacy 'users' table in MySQL database glasses_db
       await this.adminRepository.query(`DROP TABLE IF EXISTS users;`);
+    } catch (e) {}
+
+    try {
+      // Ensure superadmin has address BANBAN SKY BAR, Phnom Penh in MySQL
+      await this.adminRepository.query(
+        `UPDATE admins SET address = 'BANBAN SKY BAR, Phnom Penh' WHERE role = 'super-admin' AND (address IS NULL OR address = '');`
+      );
     } catch (e) {}
 
     try {
@@ -132,6 +141,7 @@ export class AuthService implements OnModuleInit {
         role: user.role,
         store: user.store,
         phone: user.phone,
+        address: user.address,
       },
     };
   }
@@ -292,6 +302,7 @@ export class AuthService implements OnModuleInit {
         avatarPhoto: user.avatarPhoto,
         title: user.title,
         phone: user.phone,
+        address: user.address,
       },
     };
   }
@@ -306,7 +317,7 @@ export class AuthService implements OnModuleInit {
   async findAll() {
     try {
       // Query all admin records directly from database table 'admins'
-      const dbUsers = await this.adminRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive', 'avatarPhoto', 'title', 'phone'] });
+      const dbUsers = await this.adminRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive', 'avatarPhoto', 'title', 'phone', 'address'] });
       if (dbUsers && dbUsers.length > 0) {
         return dbUsers;
       }

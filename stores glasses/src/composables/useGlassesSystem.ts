@@ -86,16 +86,31 @@ export interface AuthUser {
   email: string;
   name: string;
   role: 'super-admin' | 'admin';
-  store: 'A' | 'B' | 'ALL';
+  store: 'A' | 'B' | 'ALL' | string;
+  phone?: string;
+  address?: string;
 }
 
-const currentUser = ref<AuthUser | null>({
-  id: 'usr-001',
-  email: 'superadmin@gmail.com',
-  name: 'Super Admin Executive',
-  role: 'super-admin',
-  store: 'ALL'
-});
+const getInitialUser = (): AuthUser | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = localStorage.getItem('glasses_auth_user');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.email) return parsed;
+    }
+  } catch (e) { }
+  return {
+    id: 'usr-001',
+    email: 'superadmin@gmail.com',
+    name: 'Super Admin Executive',
+    role: 'super-admin',
+    store: 'ALL',
+    address: 'BANBAN SKY BAR, Phnom Penh'
+  };
+};
+
+const currentUser = ref<AuthUser | null>(getInitialUser());
 
 const superAdminPhoto = ref<string>(typeof window !== 'undefined' ? (localStorage.getItem('glasses_super_photo') || '') : '');
 const storeAdminPhoto = ref<string>(typeof window !== 'undefined' ? (localStorage.getItem('glasses_admin_photo') || '') : '');
@@ -114,6 +129,7 @@ const superAdminProfile = ref(getStoredProfile('glasses_super_profile', {
   title: 'Enterprise Chief Executive',
   email: 'superadmin@gmail.com',
   phone: '+855 12 999 888',
+  address: 'BANBAN SKY BAR, Phnom Penh',
 }));
 
 const storeAdminProfile = ref(getStoredProfile('glasses_admin_profile', {
@@ -121,9 +137,18 @@ const storeAdminProfile = ref(getStoredProfile('glasses_admin_profile', {
   title: 'Store Admin Manager',
   email: 'admin@gmail.com',
   phone: '',
+  address: '',
 }));
 
 watch(currentUser, (u) => {
+  if (typeof window !== 'undefined') {
+    if (u) {
+      localStorage.setItem('glasses_auth_user', JSON.stringify(u));
+    } else {
+      localStorage.removeItem('glasses_auth_user');
+    }
+  }
+
   if (u) {
     if (u.role === 'admin') {
       storeAdminProfile.value = {
@@ -131,6 +156,7 @@ watch(currentUser, (u) => {
         title: (u as any).title || 'Store Admin Manager',
         email: u.email,
         phone: (u as any).phone || '',
+        address: (u as any).address || '',
       };
       if (typeof window !== 'undefined') {
         localStorage.setItem('glasses_admin_profile', JSON.stringify(storeAdminProfile.value));
@@ -141,6 +167,7 @@ watch(currentUser, (u) => {
         title: (u as any).title || 'Enterprise Chief Executive',
         email: u.email,
         phone: (u as any).phone || '+855 12 999 888',
+        address: (u as any).address || 'BANBAN SKY BAR, Phnom Penh',
       };
       if (typeof window !== 'undefined') {
         localStorage.setItem('glasses_super_profile', JSON.stringify(superAdminProfile.value));
@@ -168,15 +195,18 @@ export const syncProfileToBackend = (data: { email: string; name?: string; title
   }).catch(() => { });
 };
 
-const updateAdminProfile = async (targetRole: 'super-admin' | 'admin', data: { name: string; title: string; email: string; phone: string }) => {
+const updateAdminProfile = async (targetRole: 'super-admin' | 'admin', data: { name: string; title: string; email: string; phone: string; address?: string }) => {
   if (targetRole === 'super-admin') {
-    superAdminProfile.value = { ...data };
-    if (typeof window !== 'undefined') localStorage.setItem('glasses_super_profile', JSON.stringify(data));
-    await syncProfileToBackend({ ...data, avatarPhoto: superAdminPhoto.value });
+    superAdminProfile.value = { ...superAdminProfile.value, ...data };
+    if (typeof window !== 'undefined') localStorage.setItem('glasses_super_profile', JSON.stringify(superAdminProfile.value));
+    await syncProfileToBackend({ ...superAdminProfile.value, avatarPhoto: superAdminPhoto.value });
   } else {
-    storeAdminProfile.value = { ...data };
-    if (typeof window !== 'undefined') localStorage.setItem('glasses_admin_profile', JSON.stringify(data));
-    await syncProfileToBackend({ ...data, avatarPhoto: storeAdminPhoto.value });
+    storeAdminProfile.value = { ...storeAdminProfile.value, ...data };
+    if (typeof window !== 'undefined') localStorage.setItem('glasses_admin_profile', JSON.stringify(storeAdminProfile.value));
+    await syncProfileToBackend({ ...storeAdminProfile.value, avatarPhoto: storeAdminPhoto.value });
+  }
+  if (currentUser.value && data.address) {
+    (currentUser.value as any).address = data.address;
   }
 };
 
@@ -1137,10 +1167,13 @@ export function useGlassesSystem() {
     currentUser.value = null;
     activeStore.value = 'ALL';
     activeTab.value = 'dashboard';
-    localStorage.removeItem('glasses_current_path');
-    window.history.pushState({}, '', '/store');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('glasses_auth_user');
+      localStorage.setItem('glasses_current_path', '/');
+    }
+    window.history.pushState({}, '', '/');
     window.dispatchEvent(new PopStateEvent('popstate'));
-    showToast('Signed Out', 'You have been signed out of your session.', 'info');
+    showToast('Signed Out', 'You have been logged out successfully', 'info');
   };
 
   const activeOtpStore = ref<{ phone: string; otp: string }>({ phone: '', otp: '' });

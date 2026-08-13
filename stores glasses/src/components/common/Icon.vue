@@ -26,6 +26,15 @@
       <circle cx="12" cy="12" r="3"/>
     </g>
 
+    <!-- Clipboard / Prescription (Matching User Reference Image) -->
+    <g v-else-if="name === 'clipboard' || name === 'prescription' || name === 'file-text'">
+      <rect x="4" y="4" width="16" height="18" rx="2" ry="2" stroke-width="2" fill="none" />
+      <path d="M9 4V2.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V4" stroke-width="2" fill="none" />
+      <line x1="8" y1="9.5" x2="16" y2="9.5" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="8" y1="13.5" x2="16" y2="13.5" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="8" y1="17.5" x2="16" y2="17.5" stroke-width="2.2" stroke-linecap="round" />
+    </g>
+
     <!-- Eye Off / Hide Password -->
     <g v-else-if="name === 'eye-off'">
       <path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-10-7-10-7a19.16 19.16 0 0 1 4.54-5.56M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 7 10 7a19.5 19.5 0 0 1-2.58 3.93"/>
@@ -59,12 +68,12 @@
       <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
     </g>
 
-    <!-- Arrow Right Left / Stock Transfer -->
-    <g v-else-if="name === 'arrow-left-right'">
-      <polyline points="20 17 23 14 20 11"/>
-      <line x1="1" y1="14" x2="23" y2="14"/>
-      <polyline points="4 7 1 10 4 13"/>
-      <line x1="23" y1="10" x2="1" y2="10"/>
+    <!-- Arrow Right Left / Stock Transfer (Matching User Reference Image) -->
+    <g v-else-if="name === 'arrow-left-right' || name === 'transfer'">
+      <path d="M15 4l6 6-6 6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="9" y1="10" x2="21" y2="10" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M9 20l-6-6 6-6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="15" y1="14" x2="3" y2="14" stroke-width="2.5" stroke-linecap="round" />
     </g>
 
     <!-- Plus / Add -->
@@ -91,10 +100,25 @@
       <path d="M16 10a4 4 0 0 1-8 0"/>
     </g>
 
+    <!-- Shopping Cart with Checkmark (Matching User Reference Image) -->
+    <g v-else-if="name === 'shopping-cart' || name === 'cart'">
+      <path d="M1 2h3l2.4 12.5a2 2 0 0 0 2 1.5h10.6a2 2 0 0 0 2-1.5L23 6H5.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M9.5 10.5l2 2 4.5-4.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="9" cy="20.5" r="1.8" stroke-width="2" fill="none" />
+      <circle cx="18" cy="20.5" r="1.8" stroke-width="2" fill="none" />
+    </g>
+
     <!-- Trending Up / Analytics -->
     <g v-else-if="name === 'trending-up'">
       <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
       <polyline points="17 6 23 6 23 12"/>
+    </g>
+
+    <!-- User / Profile Circle (Matching User Reference Image) -->
+    <g v-else-if="name === 'user' || name === 'user-circle'">
+      <circle cx="12" cy="12" r="10" stroke-width="2" />
+      <circle cx="12" cy="9.5" r="3.5" stroke-width="2" />
+      <path d="M5.5 18.5a7 7 0 0 1 13 0" stroke-width="2" />
     </g>
 
     <!-- Users / Customers -->

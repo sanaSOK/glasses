@@ -17,11 +17,6 @@
           <span class="kpi-label">Gross Revenue</span>
           <h2 class="kpi-value">${{ storeMetrics.totalRevenue.toLocaleString() }}</h2>
         </div>
-        <div class="card-footer">
-          <span class="footer-meta">System A: <strong>${{ (systemAMetrics.revenue / 1000).toFixed(1) }}k</strong></span>
-          <span class="divider">•</span>
-          <span class="footer-meta">System B: <strong>${{ (systemBMetrics.revenue / 1000).toFixed(1) }}k</strong></span>
-        </div>
       </div>
 
       <!-- KPI Card 2: Frames Sold & Stock -->
@@ -39,9 +34,6 @@
           <span class="kpi-label">Frames Sold</span>
           <h2 class="kpi-value">{{ storeMetrics.framesSold }} <span class="unit">units</span></h2>
         </div>
-        <div class="card-footer">
-          <span class="footer-meta">Avg Frame Price: <strong>${{ storeMetrics.avgOrderValue }}</strong></span>
-        </div>
       </div>
 
       <!-- KPI Card 3: Active Prescription Orders -->
@@ -57,11 +49,6 @@
         <div class="card-main">
           <span class="kpi-label">Active Orders</span>
           <h2 class="kpi-value">{{ storeMetrics.activeOrders }}</h2>
-        </div>
-        <div class="card-footer">
-          <span class="footer-meta">System A: <strong>{{ systemAMetrics.activeOrders }}</strong> orders</span>
-          <span class="divider">•</span>
-          <span class="footer-meta">System B: <strong>{{ systemBMetrics.activeOrders }}</strong> orders</span>
         </div>
       </div>
 
@@ -80,9 +67,6 @@
           <h2 class="kpi-value" :class="{ 'text-amber': storeMetrics.lowStockItemsCount > 0 }">
             {{ storeMetrics.lowStockItemsCount }} <span class="unit">frames</span>
           </h2>
-        </div>
-        <div class="card-footer">
-          <span class="footer-meta">Stock Threshold: &le; 6 units</span>
         </div>
       </div>
     </div>

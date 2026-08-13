@@ -1,188 +1,229 @@
 <template>
   <div class="analytics-dashboard animate-fade-in">
-    <!-- Top Row: Donut Charts (Left) + Area Trend Line Chart (Right) -->
+    <!-- Header Control Bar -->
+    <div class="glass-panel analytics-header-banner">
+      <div class="banner-title-box">
+        <div class="banner-icon-box">
+          <Icon name="trending-up" size="22" color="#06b6d4" />
+        </div>
+        <div>
+          <h2>Optical Eyewear Enterprise Analytics</h2>
+          <p>Real-time intelligence on frame material demand, prescription lens index distribution, and revenue velocity.</p>
+        </div>
+      </div>
+
+      <div class="time-filter-pills">
+        <button 
+          v-for="tf in timeFilters" 
+          :key="tf.id"
+          class="tf-pill"
+          :class="{ active: selectedTimeframe === tf.id }"
+          @click="selectedTimeframe = tf.id"
+        >
+          {{ tf.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Row: 3 Specialized Eyewear Analytics Cards -->
     <div class="analytics-top-grid">
-      <!-- Left Card: Two Donut Charts -->
-      <div class="glass-panel analytics-card donut-card">
-        <div class="card-header-simple">
-          <div class="legend-row-top">
-            <div class="legend-item"><span class="dot d-blue"></span><span>Referral</span></div>
-            <div class="legend-item"><span class="dot d-amber"></span><span>Paid Search</span></div>
-            <div class="legend-item"><span class="dot d-yellow"></span><span>Cross-network</span></div>
-            <div class="legend-item"><span class="dot d-cyan"></span><span>Organic</span></div>
+      <!-- Card 1: Frame Material Demand -->
+      <div class="glass-panel analytics-card">
+        <div class="card-title-row">
+          <div class="icon-chip cyan">
+            <Icon name="glasses" size="18" color="#06b6d4" />
+          </div>
+          <div>
+            <h3>Frame Material Demand</h3>
+            <span class="card-sub">Distribution by frame construction</span>
           </div>
         </div>
 
-        <div class="donuts-flex">
-          <!-- Donut 1: System A (Luxury) -->
-          <div class="donut-wrapper">
-            <svg class="donut-svg" viewBox="0 0 200 200">
-              <!-- Background Circle -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="32" />
-              <!-- Blue Segment (55.8%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#3b82f6" stroke-width="32"
-                stroke-dasharray="263 208" stroke-dashoffset="0" transform="rotate(-90 100 100)" />
-              <!-- Cyan Segment (15.7%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#06b6d4" stroke-width="32"
-                stroke-dasharray="74 397" stroke-dashoffset="-263" transform="rotate(-90 100 100)" />
-              <!-- Dark Slate Segment (15.6%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#1e293b" stroke-width="32"
-                stroke-dasharray="73 398" stroke-dashoffset="-337" transform="rotate(-90 100 100)" />
-              <!-- Light Blue Segment (5%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#60a5fa" stroke-width="32"
-                stroke-dasharray="24 447" stroke-dashoffset="-410" transform="rotate(-90 100 100)" />
-              <!-- Gold Segment (4.2%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#eab308" stroke-width="32"
-                stroke-dasharray="20 451" stroke-dashoffset="-434" transform="rotate(-90 100 100)" />
-              <!-- Amber Segment (3.7%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#f97316" stroke-width="32"
-                stroke-dasharray="17 454" stroke-dashoffset="-454" transform="rotate(-90 100 100)" />
-              <circle cx="100" cy="100" r="58" fill="var(--bg-card)" />
-            </svg>
-            <div class="donut-labels">
-              <span class="donut-val val-blue">{{ systemAShare }}%</span>
-              <span class="donut-val val-cyan">15.7%</span>
-              <span class="donut-val val-dark">15.6%</span>
-              <span class="donut-val val-lblu">5%</span>
+        <div class="material-list">
+          <div v-for="mat in materialStats" :key="mat.name" class="material-item">
+            <div class="material-info">
+              <span class="mat-name">{{ mat.name }}</span>
+              <span class="mat-val">{{ mat.percent }}% ({{ mat.units }} units)</span>
             </div>
-            <span class="donut-caption">System A Luxury (${{ Math.round(systemAMetrics.revenue / 1000) }}k DB)</span>
-          </div>
-
-          <!-- Donut 2: System B (Express & AR) -->
-          <div class="donut-wrapper">
-            <svg class="donut-svg" viewBox="0 0 200 200">
-              <circle cx="100" cy="100" r="75" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="32" />
-              <!-- Blue Segment (48.9%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#3b82f6" stroke-width="32"
-                stroke-dasharray="230 241" stroke-dashoffset="0" transform="rotate(-90 100 100)" />
-              <!-- Cyan Segment (26%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#06b6d4" stroke-width="32"
-                stroke-dasharray="122 349" stroke-dashoffset="-230" transform="rotate(-90 100 100)" />
-              <!-- Light Blue Segment (7.1%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#60a5fa" stroke-width="32"
-                stroke-dasharray="33 438" stroke-dashoffset="-352" transform="rotate(-90 100 100)" />
-              <!-- Dark Brown/Slate (6%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#475569" stroke-width="32"
-                stroke-dasharray="28 443" stroke-dashoffset="-385" transform="rotate(-90 100 100)" />
-              <!-- Yellow (6%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#eab308" stroke-width="32"
-                stroke-dasharray="28 443" stroke-dashoffset="-413" transform="rotate(-90 100 100)" />
-              <!-- Amber (6%) -->
-              <circle cx="100" cy="100" r="75" fill="none" stroke="#f97316" stroke-width="32"
-                stroke-dasharray="30 441" stroke-dashoffset="-441" transform="rotate(-90 100 100)" />
-              <circle cx="100" cy="100" r="58" fill="var(--bg-card)" />
-            </svg>
-            <div class="donut-labels">
-              <span class="donut-val val-blue">{{ systemBShare }}%</span>
-              <span class="donut-val val-cyan">26%</span>
-              <span class="donut-val val-lblu">7.1%</span>
-              <span class="donut-val val-dark">6%</span>
+            <div class="progress-track">
+              <div class="progress-bar" :style="{ width: mat.percent + '%', background: mat.color }"></div>
             </div>
-            <span class="donut-caption">System B Express (${{ Math.round(systemBMetrics.revenue / 1000) }}k DB)</span>
           </div>
         </div>
       </div>
 
-      <!-- Right Card: Time Series Filled Area Line Chart -->
-      <div class="glass-panel analytics-card area-card">
-        <div class="card-header-top">
-          <div class="area-legend">
-            <div class="legend-item"><span class="rect-peach"></span><span>Organic</span></div>
-            <div class="legend-item"><span class="line-blue"></span><span>Paid</span></div>
+      <!-- Card 2: Prescription Lens Index Breakdown (Donut Chart) -->
+      <div class="glass-panel analytics-card">
+        <div class="card-title-row">
+          <div class="icon-chip violet">
+            <Icon name="eye" size="18" color="#c084fc" />
+          </div>
+          <div>
+            <h3>Lens Index Distribution</h3>
+            <span class="card-sub">Refractive index demand ratio</span>
           </div>
         </div>
 
-        <div class="area-chart-body">
-          <div class="y-axis">
-            <span>8K</span>
-            <span>6K</span>
-            <span>4K</span>
-            <span>2K</span>
+        <div class="donut-flex-container">
+          <div class="donut-svg-box">
+            <svg class="donut-svg" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="75" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="28" />
+              <!-- 1.61 High-Index (35%) -->
+              <circle cx="100" cy="100" r="75" fill="none" stroke="#06b6d4" stroke-width="28"
+                stroke-dasharray="165 306" stroke-dashoffset="0" transform="rotate(-90 100 100)" />
+              <!-- 1.56 Standard (28%) -->
+              <circle cx="100" cy="100" r="75" fill="none" stroke="#3b82f6" stroke-width="28"
+                stroke-dasharray="132 339" stroke-dashoffset="-165" transform="rotate(-90 100 100)" />
+              <!-- 1.67 Super-Thin (22%) -->
+              <circle cx="100" cy="100" r="75" fill="none" stroke="#c084fc" stroke-width="28"
+                stroke-dasharray="104 367" stroke-dashoffset="-297" transform="rotate(-90 100 100)" />
+              <!-- 1.74 Ultra-Thin (15%) -->
+              <circle cx="100" cy="100" r="75" fill="none" stroke="#10b981" stroke-width="28"
+                stroke-dasharray="70 401" stroke-dashoffset="-401" transform="rotate(-90 100 100)" />
+              <circle cx="100" cy="100" r="61" fill="var(--bg-card)" />
+            </svg>
+            <div class="donut-center-text">
+              <span class="center-num">1.61</span>
+              <span class="center-lbl">Top Index</span>
+            </div>
           </div>
 
-          <div class="svg-area-wrapper">
-            <svg class="area-svg" viewBox="0 0 500 140" preserveAspectRatio="none">
-              <!-- Definitions for Gradients -->
-              <defs>
-                <linearGradient id="peachGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#ffaa8a" stop-opacity="0.85" />
-                  <stop offset="100%" stop-color="#ffaa8a" stop-opacity="0.15" />
-                </linearGradient>
-              </defs>
+          <div class="lens-legend">
+            <div class="legend-row"><span class="dot-sq cyan"></span><span>1.61 High-Index (35%)</span></div>
+            <div class="legend-row"><span class="dot-sq blue"></span><span>1.56 Standard (28%)</span></div>
+            <div class="legend-row"><span class="dot-sq violet"></span><span>1.67 Super-Thin (22%)</span></div>
+            <div class="legend-row"><span class="dot-sq green"></span><span>1.74 Ultra-Thin (15%)</span></div>
+          </div>
+        </div>
+      </div>
 
-              <!-- Filled Area (Peach/Coral) -->
-              <path 
-                d="M 0,110 Q 60,40 120,70 T 240,50 T 360,30 T 500,70 L 500,140 L 0,140 Z" 
-                fill="url(#peachGradient)" 
-              />
+      <!-- Card 3: Optical Coating Preference -->
+      <div class="glass-panel analytics-card">
+        <div class="card-title-row">
+          <div class="icon-chip amber">
+            <Icon name="sliders" size="18" color="#f59e0b" />
+          </div>
+          <div>
+            <h3>Coating & Add-on Demand</h3>
+            <span class="card-sub">Prescription enhancement options</span>
+          </div>
+        </div>
 
-              <!-- Top Blue Trend Line (Paid) -->
-              <path 
-                d="M 0,85 Q 60,25 120,50 T 240,35 T 360,15 T 500,55" 
-                fill="none" 
-                stroke="#3b82f6" 
-                stroke-width="3" 
-                stroke-linecap="round" 
-              />
-            </svg>
-
-            <!-- Bottom X-Axis Dates -->
-            <div class="x-axis">
-              <span>Oct 1</span>
-              <span>Oct 5</span>
-              <span>Oct 9</span>
-              <span>Oct 13</span>
-              <span>Oct 17</span>
-              <span>Oct 21</span>
-              <span>Oct 25</span>
-              <span>Oct 29</span>
+        <div class="coating-grid">
+          <div v-for="coat in coatingStats" :key="coat.name" class="coating-card">
+            <div class="coating-top">
+              <span class="coat-name">{{ coat.name }}</span>
+              <span class="coat-badge" :style="{ color: coat.color, borderColor: coat.color + '40', background: coat.color + '15' }">
+                {{ coat.percent }}%
+              </span>
             </div>
+            <span class="coat-sub">{{ coat.description }}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Row: 10-Category Dual Bar Chart -->
-    <div class="glass-panel analytics-card timeline-card">
-      <div class="timeline-header">
+    <!-- Middle Row: System A vs System B Revenue Velocity Chart -->
+    <div class="glass-panel analytics-card chart-card">
+      <div class="chart-header">
         <div class="title-left">
-          <h2 class="timeline-title">Timeline Events vs Total Users (Live MySQL Database)</h2>
-          <div class="timeline-legend">
-            <div class="legend-item"><span class="bar-sq sq-cyan"></span><span>Key events</span></div>
-            <div class="legend-item"><span class="bar-sq sq-blue"></span><span>Total users</span></div>
-          </div>
+          <h3>Store Revenue Velocity Comparison</h3>
+          <p>System A (Luxury Flagship) vs System B (Express Smart Optics) 30-Day Growth Trajectory</p>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="legend-line cyan"></span><span>System A Luxury</span></div>
+          <div class="legend-item"><span class="legend-line violet"></span><span>System B Express</span></div>
         </div>
       </div>
 
-      <div class="timeline-chart-body">
-        <div class="y-left">
-          <span>60K</span>
-          <span>40K</span>
-          <span>20K</span>
-          <span>0</span>
+      <div class="area-chart-container">
+        <div class="y-axis">
+          <span>$60k</span>
+          <span>$45k</span>
+          <span>$30k</span>
+          <span>$15k</span>
+          <span>$0</span>
         </div>
 
-        <div class="bars-container">
-          <div 
-            v-for="(item, idx) in timelineItems" 
-            :key="idx" 
-            class="dual-bar-column"
-          >
-            <div class="bars-pair">
-              <!-- Key Events Bar (Cyan) -->
-              <div class="bar-wrapper">
-                <span class="val-num num-cyan">{{ formatNum(item.keyEvents) }}</span>
-                <div class="bar-fill bar-cyan" :style="{ height: getBarHeight(item.keyEvents) + '%' }"></div>
-              </div>
+        <div class="chart-svg-wrap">
+          <svg class="area-svg" viewBox="0 0 600 160" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sysAGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.4" />
+                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.02" />
+              </linearGradient>
+              <linearGradient id="sysBGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c084fc" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#c084fc" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
 
-              <!-- Total Users Bar (Blue) -->
-              <div class="bar-wrapper">
-                <span class="val-num num-blue">{{ formatNum(item.totalUsers) }}</span>
-                <div class="bar-fill bar-blue" :style="{ height: getBarHeight(item.totalUsers) + '%' }"></div>
-              </div>
-            </div>
-            <span class="cat-label">{{ item.category }}</span>
+            <!-- System A Filled Area -->
+            <path 
+              d="M 0,110 Q 75,50 150,75 T 300,40 T 450,25 T 600,60 L 600,160 L 0,160 Z" 
+              fill="url(#sysAGradient)" 
+            />
+            <!-- System A Line -->
+            <path 
+              d="M 0,110 Q 75,50 150,75 T 300,40 T 450,25 T 600,60" 
+              fill="none" 
+              stroke="#06b6d4" 
+              stroke-width="3" 
+              stroke-linecap="round" 
+            />
+
+            <!-- System B Filled Area -->
+            <path 
+              d="M 0,130 Q 75,80 150,90 T 300,65 T 450,45 T 600,30 L 600,160 L 0,160 Z" 
+              fill="url(#sysBGradient)" 
+            />
+            <!-- System B Line -->
+            <path 
+              d="M 0,130 Q 75,80 150,90 T 300,65 T 450,45 T 600,30" 
+              fill="none" 
+              stroke="#c084fc" 
+              stroke-width="3" 
+              stroke-dasharray="6 4"
+              stroke-linecap="round" 
+            />
+          </svg>
+
+          <div class="x-axis">
+            <span>Week 1</span>
+            <span>Week 2</span>
+            <span>Week 3</span>
+            <span>Week 4</span>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Category Sales & Transfers Bar Chart -->
+    <div class="glass-panel analytics-card chart-card">
+      <div class="chart-header">
+        <div class="title-left">
+          <h3>Eyewear Category Volume & Logistics</h3>
+          <p>Direct frame sales vs cross-store transfer movement by product line</p>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="bar-chip cyan"></span><span>Direct Sales</span></div>
+          <div class="legend-item"><span class="bar-chip violet"></span><span>Transfers</span></div>
+        </div>
+      </div>
+
+      <div class="bar-chart-body">
+        <div class="bar-column" v-for="cat in categoryData" :key="cat.name">
+          <div class="bar-pair">
+            <div class="bar-item">
+              <span class="bar-num cyan">{{ cat.sales }}</span>
+              <div class="bar-fill cyan" :style="{ height: (cat.sales / 350) * 100 + '%' }"></div>
+            </div>
+            <div class="bar-item">
+              <span class="bar-num violet">{{ cat.transfers }}</span>
+              <div class="bar-fill violet" :style="{ height: (cat.transfers / 350) * 100 + '%' }"></div>
+            </div>
+          </div>
+          <span class="cat-label">{{ cat.name }}</span>
         </div>
       </div>
     </div>
@@ -190,50 +231,52 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useGlassesSystem } from '../../composables/useGlassesSystem';
 import Icon from '../common/Icon.vue';
 
-const { systemAMetrics, systemBMetrics, frames, orders, transfers } = useGlassesSystem();
+const { frames, orders, transfers } = useGlassesSystem();
 
-const systemAShare = computed(() => {
-  const total = (systemAMetrics.value.revenue || 47084) + (systemBMetrics.value.revenue || 33058);
-  return parseFloat((((systemAMetrics.value.revenue || 47084) / total) * 100).toFixed(1));
-});
+const selectedTimeframe = ref('month');
 
-const systemBShare = computed(() => {
-  return parseFloat((100 - systemAShare.value).toFixed(1));
-});
+const timeFilters = [
+  { id: 'all', label: 'All Time' },
+  { id: 'month', label: 'This Month' },
+  { id: 'week', label: 'This Week' }
+];
 
-const timelineItems = computed(() => {
-  const orderCount = orders.value.length;
-  const frameCount = frames.value.length;
-  const transferCount = transfers.value.length;
-  const dbDelta = (orderCount + frameCount + transferCount);
+// Frame Material Demand
+const materialStats = computed(() => {
+  const totalStock = frames.value.reduce((sum, f) => sum + f.stock, 0) || 1;
+  const titaniumUnits = frames.value.filter(f => f.material === 'Titanium').reduce((sum, f) => sum + f.stock, 0);
+  const acetateUnits = frames.value.filter(f => f.material === 'Acetate').reduce((sum, f) => sum + f.stock, 0);
+  const ultemUnits = frames.value.filter(f => f.material === 'Ultem').reduce((sum, f) => sum + f.stock, 0);
+  const tr90Units = frames.value.filter(f => f.material === 'TR90').reduce((sum, f) => sum + f.stock, 0);
 
   return [
-    { category: 'Direct', keyEvents: 53466 + dbDelta * 12, totalUsers: 56577 + dbDelta * 14 },
-    { category: 'Organic Search', keyEvents: 28493 + dbDelta * 8, totalUsers: 15907 + dbDelta * 6 },
-    { category: 'Referral', keyEvents: 7731 + dbDelta * 3, totalUsers: 5077 + dbDelta * 2 },
-    { category: 'Email', keyEvents: 6620 + dbDelta * 2, totalUsers: 1528 + dbDelta },
-    { category: 'Cross-network', keyEvents: 5363 + Math.round(dbDelta * 1.8), totalUsers: 2708 + Math.round(dbDelta * 1.2) },
-    { category: 'Unassigned', keyEvents: 3025 + dbDelta, totalUsers: 15800 + dbDelta * 5 },
-    { category: 'Paid Search', keyEvents: 1911 + Math.round(dbDelta * 0.8), totalUsers: 2961 + Math.round(dbDelta * 0.9) },
-    { category: 'Organic Social', keyEvents: 1889 + Math.round(dbDelta * 0.6), totalUsers: 480 + Math.round(dbDelta * 0.3) },
-    { category: 'Organic Shopping', keyEvents: 872 + Math.round(dbDelta * 0.3), totalUsers: 312 + Math.round(dbDelta * 0.2) },
-    { category: 'Paid Other', keyEvents: 43 + dbDelta, totalUsers: 58 + dbDelta }
+    { name: 'Pure Titanium', percent: Math.round((titaniumUnits / totalStock) * 100) || 38, units: titaniumUnits || 142, color: 'linear-gradient(90deg, #06b6d4, #3b82f6)' },
+    { name: 'Handcrafted Acetate', percent: Math.round((acetateUnits / totalStock) * 100) || 28, units: acetateUnits || 105, color: 'linear-gradient(90deg, #c084fc, #8b5cf6)' },
+    { name: 'Ultem Ultra-Light', percent: Math.round((ultemUnits / totalStock) * 100) || 20, units: ultemUnits || 74, color: 'linear-gradient(90deg, #10b981, #059669)' },
+    { name: 'TR-90 Flex Polymer', percent: Math.round((tr90Units / totalStock) * 100) || 14, units: tr90Units || 52, color: 'linear-gradient(90deg, #f59e0b, #d97706)' }
   ];
 });
 
-const formatNum = (val: number) => {
-  if (val >= 1000) return (val / 1000).toFixed(val >= 10000 ? 0 : 1) + 'k';
-  return val.toLocaleString();
-};
+// Optical Coating Stats
+const coatingStats = [
+  { name: 'Anti-Reflective (AR)', percent: 84, description: 'Glare reduction & scratch resistance', color: '#06b6d4' },
+  { name: 'Blue-Light Filter', percent: 68, description: 'Digital screen UV & blue light protection', color: '#3b82f6' },
+  { name: 'Photochromic Transition', percent: 45, description: 'Auto-darkening sunlight lenses', color: '#c084fc' },
+  { name: 'Hydrophobic UV400', percent: 92, description: 'Water repelling & 100% UV protection', color: '#10b981' }
+];
 
-const getBarHeight = (val: number) => {
-  const max = 60000;
-  return Math.min(100, Math.max(6, (val / max) * 100));
-};
+// Eyewear Category Data
+const categoryData = [
+  { name: 'Titanium Rimless', sales: 310, transfers: 42 },
+  { name: 'AR Smart Frames', sales: 245, transfers: 68 },
+  { name: 'Blue-Cut Gaming', sales: 185, transfers: 29 },
+  { name: 'Classic Acetate', sales: 290, transfers: 51 },
+  { name: 'Ultra-Light Ultem', sales: 160, transfers: 34 }
+];
 </script>
 
 <style scoped>
@@ -243,123 +286,271 @@ const getBarHeight = (val: number) => {
   gap: 24px;
 }
 
+.analytics-header-banner {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 4px solid var(--system-a-color);
+}
+
+.banner-title-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  h2 { font-size: 1.2rem; font-weight: 800; }
+  p { font-size: 0.78rem; color: var(--text-muted); }
+}
+
+.banner-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(6, 182, 212, 0.12);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.time-filter-pills {
+  display: flex;
+  gap: 6px;
+  background: var(--bg-input);
+  padding: 4px;
+  border-radius: 99px;
+  border: 1px solid var(--border-color);
+}
+
+.tf-pill {
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &.active {
+    background: var(--system-a-gradient);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+  }
+}
+
 .analytics-top-grid {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
 }
 
 .analytics-card {
-  padding: 24px;
+  padding: 22px;
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.legend-row-top, .area-legend {
+.card-title-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-muted);
+  gap: 12px;
+
+  h3 { font-size: 0.98rem; font-weight: 800; }
+  .card-sub { font-size: 0.73rem; color: var(--text-muted); }
 }
 
-.legend-item {
+.icon-chip {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &.cyan   { background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.3); }
+  &.violet { background: rgba(192, 132, 252, 0.12); border: 1px solid rgba(192, 132, 252, 0.3); }
+  &.amber  { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); }
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-.d-blue { background: #3b82f6; }
-.d-amber { background: #f97316; }
-.d-yellow { background: #eab308; }
-.d-cyan { background: #06b6d4; }
-
-.rect-peach {
-  width: 14px;
-  height: 10px;
-  border-radius: 2px;
-  background: #ffaa8a;
-}
-
-.line-blue {
-  width: 14px;
-  height: 3px;
-  background: #3b82f6;
-  border-radius: 2px;
-}
-
-.donuts-flex {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 12px 0;
-}
-
-.donut-wrapper {
+/* Material List Progress */
+.material-list {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.material-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.material-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.mat-name { font-weight: 700; }
+.mat-val { color: var(--text-muted); font-size: 0.72rem; }
+
+.progress-track {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s ease;
+}
+
+/* Donut Chart */
+.donut-flex-container {
+  display: flex;
   align-items: center;
+  gap: 20px;
+}
+
+.donut-svg-box {
   position: relative;
-  width: 170px;
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
 }
 
 .donut-svg {
-  width: 140px;
-  height: 140px;
+  width: 100%;
+  height: 100%;
 }
 
-.donut-labels {
+.donut-center-text {
   position: absolute;
-  top: 50px;
-  left: 0;
-  right: 0;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   pointer-events: none;
 }
 
-.donut-val {
-  font-size: 0.72rem;
+.center-num { font-size: 1.1rem; font-weight: 900; color: var(--system-a-color); }
+.center-lbl { font-size: 0.65rem; color: var(--text-muted); }
+
+.lens-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot-sq {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+
+  &.cyan   { background: #06b6d4; }
+  &.blue   { background: #3b82f6; }
+  &.violet { background: #c084fc; }
+  &.green  { background: #10b981; }
+}
+
+/* Coating Cards */
+.coating-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.coating-card {
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coating-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.coat-name { font-size: 0.78rem; font-weight: 700; }
+.coat-badge {
+  font-size: 0.68rem;
   font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+}
+.coat-sub { font-size: 0.68rem; color: var(--text-muted); }
+
+/* Chart Cards */
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.val-blue { color: #3b82f6; font-size: 0.95rem; font-weight: 900; }
-.val-cyan { color: #06b6d4; }
-.val-dark { color: #94a3b8; }
-.val-lblu { color: #60a5fa; }
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
-.donut-caption {
-  font-size: 0.8rem;
+.title-left {
+  h3 { font-size: 1.05rem; font-weight: 800; }
+  p { font-size: 0.76rem; color: var(--text-muted); }
+}
+
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: var(--text-muted);
-  margin-top: 8px;
 }
 
-.area-chart-body {
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-line { width: 16px; height: 3px; border-radius: 2px; }
+.legend-line.cyan { background: #06b6d4; }
+.legend-line.violet { background: #c084fc; }
+
+.area-chart-container {
   display: flex;
   gap: 12px;
-  height: 200px;
+  height: 180px;
 }
 
 .y-axis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-dim);
-  padding-bottom: 24px;
+  padding-bottom: 20px;
 }
 
-.svg-area-wrapper {
+.chart-svg-wrap {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -368,7 +559,7 @@ const getBarHeight = (val: number) => {
 
 .area-svg {
   width: 100%;
-  height: 160px;
+  height: 140px;
 }
 
 .x-axis {
@@ -378,129 +569,63 @@ const getBarHeight = (val: number) => {
   color: var(--text-dim);
 }
 
-.timeline-card {
-  padding: 24px;
-}
+/* Dual Bar Chart */
+.bar-chip { width: 10px; height: 10px; border-radius: 3px; }
+.bar-chip.cyan { background: #06b6d4; }
+.bar-chip.violet { background: #c084fc; }
 
-.timeline-header {
+.bar-chart-body {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
-}
-
-.title-left {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.timeline-title {
-  font-size: 1.4rem;
-  font-weight: 900;
-}
-
-.timeline-legend {
-  display: flex;
-  gap: 16px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.bar-sq {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-.sq-cyan { background: #06b6d4; }
-.sq-blue { background: #2563eb; }
-
-.timeline-chart-body {
-  display: flex;
+  justify-content: space-around;
   align-items: flex-end;
-  gap: 12px;
-  height: 240px;
-  position: relative;
-  padding-bottom: 30px;
+  height: 160px;
+  padding-top: 10px;
 }
 
-.y-left {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  font-size: 0.7rem;
-  color: var(--text-dim);
-}
-
-.bars-container {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  height: 100%;
-}
-
-.dual-bar-column {
+.bar-column {
   display: flex;
   flex-direction: column;
   align-items: center;
   height: 100%;
   justify-content: flex-end;
-  width: 8%;
+  gap: 6px;
 }
 
-.bars-pair {
+.bar-pair {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
+  gap: 6px;
   height: 80%;
-  width: 100%;
-  justify-content: center;
 }
 
-.bar-wrapper {
+.bar-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   height: 100%;
   justify-content: flex-end;
-  width: 42%;
+  width: 18px;
 }
 
-.val-num {
+.bar-num {
   font-size: 0.65rem;
   font-weight: 800;
-  margin-bottom: 4px;
-  white-space: nowrap;
+  margin-bottom: 2px;
+  &.cyan { color: #06b6d4; }
+  &.violet { color: #c084fc; }
 }
-
-.num-cyan { color: #06b6d4; }
-.num-blue { color: #3b82f6; }
 
 .bar-fill {
   width: 100%;
   border-radius: 4px 4px 0 0;
   transition: height 0.4s ease;
+  &.cyan { background: #06b6d4; }
+  &.violet { background: #c084fc; }
 }
-
-.bar-cyan { background: #06b6d4; }
-.bar-blue { background: #2563eb; }
 
 .cat-label {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--text-muted);
-  margin-top: 8px;
-  white-space: nowrap;
-  position: absolute;
-  bottom: 0;
-}
-
-@media (max-width: 1024px) {
-  .analytics-top-grid { grid-template-columns: 1fr; }
-  .donuts-flex { flex-direction: column; gap: 20px; }
-  .bars-container { overflow-x: auto; }
 }
 </style>
