@@ -157,13 +157,13 @@ export class OrdersService implements OnModuleInit {
     try {
       const count = await this.orderRepository.count();
       if (count === 0) {
-        console.log('Seeding PostgreSQL database glasses_db with initial orders...');
+        console.log('Seeding database glasses_db with initial orders...');
         for (const item of this.fallbackOrders) {
           await this.orderRepository.save(item);
         }
       }
     } catch (e) {
-      console.log('PostgreSQL orders init fallback active.');
+      console.log('Orders init database fallback active.');
     }
   }
 

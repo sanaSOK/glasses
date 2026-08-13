@@ -6,10 +6,10 @@ import { AuthAdminController } from './auth_admin/auth_admin.controller';
 import { AuthAdminService } from './auth_admin/auth_admin.service';
 import { AuthSuperAdminController } from './auth_super_admin/auth_super_admin.controller';
 import { AuthSuperAdminService } from './auth_super_admin/auth_super_admin.service';
-import { UserEntity } from './entities/user.entity';
+import { AdminEntity } from './entities/admin.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([UserEntity])],
+  imports: [TypeOrmModule.forFeature([AdminEntity])],
   controllers: [AuthController, AuthAdminController, AuthSuperAdminController],
   providers: [AuthService, AuthAdminService, AuthSuperAdminService],
   exports: [AuthService, AuthAdminService, AuthSuperAdminService],

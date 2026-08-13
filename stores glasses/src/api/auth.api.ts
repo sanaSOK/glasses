@@ -53,6 +53,10 @@ export const authApi = {
   },
 
   getUsers(): Promise<User[]> {
-    return apiRequest<User[]>('/auth/users');
+    return apiRequest<User[]>('/auth/admins');
+  },
+
+  getAdmins(): Promise<User[]> {
+    return apiRequest<User[]>('/auth/admins');
   },
 };

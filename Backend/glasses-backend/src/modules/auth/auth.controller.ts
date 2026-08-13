@@ -27,4 +27,9 @@ export class AuthController {
   async getUsers() {
     return this.authService.findAll();
   }
+
+  @Get('admins')
+  async getAdmins() {
+    return this.authService.findAll();
+  }
 }

@@ -12,7 +12,7 @@ import { LensEntity } from './modules/lenses/entities/lens.entity';
 import { FrameEntity } from './modules/frames/entities/frame.entity';
 import { OrderEntity } from './modules/orders/entities/order.entity';
 import { TransferEntity } from './modules/transfers/entities/transfer.entity';
-import { UserEntity } from './modules/auth/entities/user.entity';
+import { AdminEntity } from './modules/auth/entities/admin.entity';
 
 @Module({
   imports: [
@@ -24,7 +24,7 @@ import { UserEntity } from './modules/auth/entities/user.entity';
       username: process.env.DB_USERNAME || 'root',
       password: process.env.DB_PASSWORD || '',
       database: process.env.DB_DATABASE || 'glasses_db',
-      entities: [FrameEntity, LensEntity, OrderEntity, TransferEntity, UserEntity],
+      entities: [FrameEntity, LensEntity, OrderEntity, TransferEntity, AdminEntity],
       synchronize: true,
       retryAttempts: 1,
       retryDelay: 500,

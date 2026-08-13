@@ -1,21 +1,21 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserEntity } from '../entities/user.entity';
+import { AdminEntity } from '../entities/admin.entity';
 import { LoginDto } from '../dto/login.dto';
 
 @Injectable()
 export class AuthAdminService {
   constructor(
-    @InjectRepository(UserEntity)
-    private userRepository: Repository<UserEntity>,
+    @InjectRepository(AdminEntity)
+    private adminRepository: Repository<AdminEntity>,
   ) {}
 
   async loginAdmin(dto: LoginDto) {
     const input = (dto.usernameOrPhone || dto.email || '').trim().toLowerCase();
-    let user: UserEntity | null = null;
+    let user: AdminEntity | null = null;
     try {
-      user = await this.userRepository.findOne({
+      user = await this.adminRepository.findOne({
         where: [
           { email: input },
           { name: input },

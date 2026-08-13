@@ -1,13 +1,48 @@
 import { Injectable, UnauthorizedException, BadRequestException, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserEntity } from './entities/user.entity';
+import { AdminEntity } from './entities/admin.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
+function cleanShortAddress(rawAddress?: string): string {
+  if (!rawAddress || !rawAddress.trim()) return 'Phnom Penh, Cambodia';
+  const str = rawAddress.trim();
+
+  // Extract clean place name from Google Maps URL if /place/ is present
+  if (str.includes('/place/')) {
+    try {
+      const parts = str.split('/place/')[1].split('/')[0];
+      const decoded = decodeURIComponent(parts)
+        .replace(/\+/g, ' ')
+        .split('@')[0]
+        .replace(/[,_]+/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (decoded && decoded.length > 2) {
+        return decoded;
+      }
+    } catch (e) {}
+  }
+
+  // If general URL, check query param or provide clean default
+  if (str.startsWith('http://') || str.startsWith('https://')) {
+    try {
+      const url = new URL(str);
+      const queryq = url.searchParams.get('q') || url.searchParams.get('query');
+      if (queryq) {
+        return decodeURIComponent(queryq).replace(/\+/g, ' ').trim();
+      }
+    } catch (e) {}
+    return 'Phnom Penh Branch Store';
+  }
+
+  return str.replace(/\s+/g, ' ').substring(0, 120);
+}
+
 @Injectable()
 export class AuthService implements OnModuleInit {
-  private fallbackUsers: UserEntity[] = [
+  private fallbackUsers: AdminEntity[] = [
     {
       id: 'usr-001',
       email: 'superadmin@gmail.com',
@@ -31,17 +66,22 @@ export class AuthService implements OnModuleInit {
   ];
 
   constructor(
-    @InjectRepository(UserEntity)
-    private userRepository: Repository<UserEntity>,
+    @InjectRepository(AdminEntity)
+    private adminRepository: Repository<AdminEntity>,
   ) { }
 
   async onModuleInit() {
     try {
-      const count = await this.userRepository.count();
+      // Drop legacy 'users' table in MySQL database glasses_db
+      await this.adminRepository.query(`DROP TABLE IF EXISTS users;`);
+    } catch (e) {}
+
+    try {
+      const count = await this.adminRepository.count();
       if (count === 0) {
-        console.log('Seeding MySQL database glasses_db with default admin users...');
+        console.log('Seeding MySQL database glasses_db table admins with default admin accounts...');
         for (const user of this.fallbackUsers) {
-          await this.userRepository.save(user);
+          await this.adminRepository.save(user);
         }
       }
     } catch (e) {
@@ -51,9 +91,9 @@ export class AuthService implements OnModuleInit {
 
   async login(dto: LoginDto) {
     const input = (dto.usernameOrPhone || dto.email || '').trim().toLowerCase();
-    let user: UserEntity | null = null;
+    let user: AdminEntity | null = null;
     try {
-      user = await this.userRepository.findOne({
+      user = await this.adminRepository.findOne({
         where: [
           { email: input },
           { name: input },
@@ -97,17 +137,35 @@ export class AuthService implements OnModuleInit {
   }
 
   async register(dto: RegisterDto) {
-    const inputIdent = (dto.usernameOrPhone || dto.name || dto.email || `user_${Date.now()}`).trim();
     const userRole = dto.role || 'admin';
-    const isEmailInput = inputIdent.includes('@');
-    const userEmail = dto.email || (isEmailInput ? inputIdent : `${inputIdent.replace(/\s+/g, '').toLowerCase()}@store.com`);
-    const userPhone = !isEmailInput ? inputIdent : undefined;
+    const rawInput = (dto.usernameOrPhone || '').trim();
+    const isEmailInput = rawInput.includes('@');
+    const isPhoneInput = !isEmailInput && /^[+\d\s\-()]+$/.test(rawInput) && rawInput.length >= 6;
 
+    const normalizedEmail = (
+      dto.email || (isEmailInput ? rawInput : (dto.name ? `${dto.name.replace(/\s+/g, '').toLowerCase()}@store.com` : `user_${Date.now()}@store.com`))
+    ).trim().toLowerCase();
+
+    const userPhone = dto.usernameOrPhone && isPhoneInput ? rawInput : undefined;
+    const userName = (dto.name || (!isEmailInput && !isPhoneInput && rawInput ? rawInput : normalizedEmail.split('@')[0])).trim();
+    let targetStore = dto.store;
+    if (!targetStore) {
+      if (userRole === 'super-admin') {
+        targetStore = 'ALL';
+      } else if (dto.storeName && dto.storeName.trim()) {
+        const slug = dto.storeName.trim().toUpperCase().replace(/[^A-Z0-9]/g, '_').substring(0, 20);
+        targetStore = slug || `STORE_${Date.now().toString().slice(-4)}`;
+      } else {
+        targetStore = `STORE_${Date.now().toString().slice(-4)}`;
+      }
+    }
+
+    // 1. Check if user already exists by email, name, or phone
     try {
-      const existing = await this.userRepository.findOne({
+      const existing = await this.adminRepository.findOne({
         where: [
-          { email: userEmail },
-          { name: inputIdent },
+          { email: normalizedEmail },
+          { name: userName },
           ...(userPhone ? [{ phone: userPhone }] : []),
         ],
       });
@@ -118,21 +176,52 @@ export class AuthService implements OnModuleInit {
       if (e instanceof BadRequestException) throw e;
     }
 
-    const newUser: UserEntity = {
-      id: `usr-${Date.now()}`,
-      email: userEmail.toLowerCase(),
-      name: dto.name || inputIdent,
+    const existingFallback = this.fallbackUsers.find(
+      (u) =>
+        (u.email && u.email.toLowerCase() === normalizedEmail) ||
+        (u.name && u.name.toLowerCase() === userName.toLowerCase()) ||
+        (userPhone && u.phone && u.phone === userPhone)
+    );
+    if (existingFallback) {
+      throw new BadRequestException('Account already registered with this username, phone or email');
+    }
+
+    // 2. Check if store already has an assigned admin
+    if (userRole === 'admin' && dto.store) {
+      try {
+        const existingStoreAdmin = await this.adminRepository.findOne({
+          where: { role: 'admin', store: dto.store },
+        });
+        if (existingStoreAdmin) {
+          throw new BadRequestException(`Store ${dto.store} already has an assigned Store Admin (${existingStoreAdmin.email || existingStoreAdmin.name})`);
+        }
+      } catch (e) {
+        if (e instanceof BadRequestException) throw e;
+      }
+
+      const existingFbStoreAdmin = this.fallbackUsers.find(
+        (u) => u.role === 'admin' && u.store === dto.store
+      );
+      if (existingFbStoreAdmin) {
+        throw new BadRequestException(`Store ${dto.store} already has an assigned Store Admin (${existingFbStoreAdmin.email || existingFbStoreAdmin.name})`);
+      }
+    }
+
+    const newUser: AdminEntity = {
+      id: `usr-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      email: normalizedEmail,
+      name: userName,
       phone: userPhone,
       passwordHash: dto.password,
       role: userRole,
-      store: dto.store || (userRole === 'super-admin' ? 'ALL' : 'B'),
+      store: targetStore,
       storeName: dto.storeName || 'Custom Eyewear Store',
-      address: dto.address || 'Phnom Penh, Cambodia',
+      address: cleanShortAddress(dto.address),
       isActive: true,
     };
 
     try {
-      await this.userRepository.save(newUser);
+      await this.adminRepository.save(newUser);
     } catch (e) { }
 
     const existsInFallback = this.fallbackUsers.some(
@@ -159,10 +248,10 @@ export class AuthService implements OnModuleInit {
     };
   }
 
-  async updateProfile(email: string, dto: { name?: string; title?: string; phone?: string; avatarPhoto?: string; password?: string }) {
-    let user: UserEntity | null = null;
+  async updateProfile(email: string, dto: { name?: string; title?: string; phone?: string; avatarPhoto?: string; password?: string; address?: string }) {
+    let user: AdminEntity | null = null;
     try {
-      user = await this.userRepository.findOne({ where: { email: email.toLowerCase() } });
+      user = await this.adminRepository.findOne({ where: { email: email.toLowerCase() } });
     } catch (e) {
       user = this.fallbackUsers.find(u => u.email.toLowerCase() === email.toLowerCase()) || null;
     }
@@ -176,9 +265,10 @@ export class AuthService implements OnModuleInit {
     if (dto.phone !== undefined) user.phone = dto.phone;
     if (dto.avatarPhoto !== undefined) user.avatarPhoto = dto.avatarPhoto;
     if (dto.password) user.passwordHash = dto.password;
+    if (dto.address !== undefined) user.address = cleanShortAddress(dto.address);
 
     try {
-      await this.userRepository.save(user);
+      await this.adminRepository.save(user);
     } catch (e) { }
 
     const fbUser = this.fallbackUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
@@ -188,10 +278,11 @@ export class AuthService implements OnModuleInit {
       if (dto.phone !== undefined) fbUser.phone = dto.phone;
       if (dto.avatarPhoto !== undefined) fbUser.avatarPhoto = dto.avatarPhoto;
       if (dto.password) fbUser.passwordHash = dto.password;
+      if (dto.address !== undefined) fbUser.address = cleanShortAddress(dto.address);
     }
 
     return {
-      message: 'Profile updated in database successfully',
+      message: 'Profile updated in database table admins successfully',
       user: {
         id: user.id,
         email: user.email,
@@ -207,15 +298,15 @@ export class AuthService implements OnModuleInit {
 
   /**
    * =========================================================================
-   * FETCH ALL ADMIN USERS FROM DATABASE (MySQL / PostgreSQL)
+   * FETCH ALL ADMIN ACCOUNTS FROM DATABASE TABLE 'admins'
    * =========================================================================
-   * Queries TypeORM UserRepository for all active Super Admin & Store Admin
-   * user accounts stored in the database to display across all store views.
+   * Queries TypeORM AdminRepository for all active Super Admin & Store Admin
+   * accounts stored in the database table 'admins' to display across all store views.
    */
   async findAll() {
     try {
-      // Query all admin user records directly from database table 'users'
-      const dbUsers = await this.userRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive', 'avatarPhoto', 'title', 'phone'] });
+      // Query all admin records directly from database table 'admins'
+      const dbUsers = await this.adminRepository.find({ select: ['id', 'email', 'name', 'role', 'store', 'isActive', 'avatarPhoto', 'title', 'phone'] });
       if (dbUsers && dbUsers.length > 0) {
         return dbUsers;
       }

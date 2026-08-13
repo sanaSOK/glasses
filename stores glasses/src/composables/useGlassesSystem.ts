@@ -123,6 +123,32 @@ const storeAdminProfile = ref(getStoredProfile('glasses_admin_profile', {
   phone: '',
 }));
 
+watch(currentUser, (u) => {
+  if (u) {
+    if (u.role === 'admin') {
+      storeAdminProfile.value = {
+        name: u.name || u.email.split('@')[0],
+        title: (u as any).title || 'Store Admin Manager',
+        email: u.email,
+        phone: (u as any).phone || '',
+      };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('glasses_admin_profile', JSON.stringify(storeAdminProfile.value));
+      }
+    } else if (u.role === 'super-admin') {
+      superAdminProfile.value = {
+        name: u.name || u.email.split('@')[0],
+        title: (u as any).title || 'Enterprise Chief Executive',
+        email: u.email,
+        phone: (u as any).phone || '+855 12 999 888',
+      };
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('glasses_super_profile', JSON.stringify(superAdminProfile.value));
+      }
+    }
+  }
+}, { immediate: true, deep: true });
+
 const userPhoto = computed(() => {
   if (currentUser.value?.role === 'super-admin' || userRole.value === 'super-admin') {
     return superAdminPhoto.value;
@@ -1235,15 +1261,18 @@ export function useGlassesSystem() {
 
   /**
    * =========================================================================
-   * FETCH ALL ADMIN USERS FROM DATABASE
+   * FETCH ALL ADMIN ACCOUNTS FROM DATABASE TABLE 'admins'
    * =========================================================================
-   * Queries NestJS REST API endpoint GET /api/auth/users to retrieve all
-   * registered Store Admins & Super Admins from MySQL/PostgreSQL database.
-   * Updates `adminUsers.value` so created admins show across all stores.
+   * Queries NestJS REST API endpoint GET /api/auth/admins to retrieve all
+   * registered Store Admins & Super Admins from database table 'admins'.
+   * Updates `adminUsers.value` so created admins show across all store views.
    */
   const fetchAdminUsers = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/users`);
+      let res = await fetch(`${API_BASE_URL}/auth/admins`);
+      if (!res.ok) {
+        res = await fetch(`${API_BASE_URL}/auth/users`);
+      }
       if (res.ok) {
         const data = await res.json();
         // Safely extract array from standard response or wrapped interceptor data

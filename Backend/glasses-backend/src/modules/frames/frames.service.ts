@@ -239,13 +239,13 @@ export class FramesService implements OnModuleInit {
     try {
       const count = await this.frameRepository.count();
       if (count === 0) {
-        console.log('Seeding PostgreSQL database glasses_db with initial frames...');
+        console.log('Seeding database glasses_db with initial frames...');
         for (const item of this.inMemoryFallbackFrames) {
           await this.frameRepository.save(item);
         }
       }
     } catch (e) {
-      console.log('PostgreSQL frames init fallback active.');
+      console.log('Frames init database fallback active.');
     }
   }
 

@@ -62,13 +62,13 @@ export class TransfersService implements OnModuleInit {
     try {
       const count = await this.transferRepository.count();
       if (count === 0) {
-        console.log('Seeding PostgreSQL database glasses_db with initial transfer logs...');
+        console.log('Seeding database glasses_db with initial transfer logs...');
         for (const item of this.fallbackTransfers) {
           await this.transferRepository.save(item);
         }
       }
     } catch (e) {
-      console.log('PostgreSQL transfers init fallback active.');
+      console.log('Transfers init database fallback active.');
     }
   }
 

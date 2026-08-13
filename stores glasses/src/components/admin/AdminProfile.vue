@@ -23,7 +23,7 @@
       <div class="ap-banner-right">
         <div class="ap-stat-pill">
           <span class="ap-stat-lbl">Assigned Store</span>
-          <span class="ap-stat-val violet">System B (Express Smart)</span>
+          <span class="ap-stat-val violet">{{ currentStore }}</span>
         </div>
         <div class="ap-stat-pill">
           <span class="ap-stat-lbl">Account Status</span>
@@ -114,6 +114,11 @@
             <label>Contact Phone</label>
             <input v-model="profile.phone" type="tel" class="ap-input" placeholder="+855 12 345 678" />
           </div>
+          <div class="ap-field">
+            <label>Store Location / Address</label>
+            <input v-model="profile.address" type="text" class="ap-input" placeholder="Google Maps link or City, District" />
+            <span class="ap-field-hint">Google Maps URLs are automatically extracted into clean, short location names.</span>
+          </div>
         </div>
       </div>
 
@@ -131,11 +136,11 @@
         <div class="ap-card-body">
           <div class="ap-assignment-display">
             <div class="ap-store-badge-big">
-              <span class="store-letter">B</span>
+              <span class="store-letter">{{ currentStoreCode }}</span>
             </div>
             <div>
-              <span class="ap-store-name">System B — Express Smart Optics</span>
-              <span class="ap-store-sub">Branch: OptiCare Express & AR Smart Frames</span>
+              <span class="ap-store-name">{{ currentStore }}</span>
+              <span class="ap-store-sub">Branch: {{ (currentUser as any)?.address || 'Registered Eyewear Store' }}</span>
             </div>
           </div>
 
@@ -247,18 +252,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { useGlassesSystem } from '../../composables/useGlassesSystem';
 import Icon from '../common/Icon.vue';
 
-const { showToast, storeAdminPhoto, storeAdminProfile, updateAdminProfile, updateUserPhoto } = useGlassesSystem();
+const { currentUser, showToast, storeAdminPhoto, storeAdminProfile, updateAdminProfile, updateUserPhoto } = useGlassesSystem();
+
+const currentStore = computed(() => {
+  return (currentUser.value as any)?.storeName || (currentUser.value?.store === 'A' ? 'Glasses System A (Luxury Flagship)' : currentUser.value?.store === 'B' ? 'Glasses System B (Express Smart)' : `Store ${currentUser.value?.store || 'Custom'}`);
+});
+
+const currentStoreCode = computed(() => {
+  const st = currentUser.value?.store || 'B';
+  return st.charAt(0).toUpperCase();
+});
 
 // Local form draft state (edits remain in draft until Save Profile is clicked)
 const profile = ref({ ...storeAdminProfile.value });
 
 watch(storeAdminProfile, (newVal) => {
   profile.value = { ...newVal };
-}, { deep: true });
+}, { deep: true, immediate: true });
 
 const userPhoto = storeAdminPhoto;
 
